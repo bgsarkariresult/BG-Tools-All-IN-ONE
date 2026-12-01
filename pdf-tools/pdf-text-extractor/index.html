@@ -1,0 +1,141 @@
+---
+layout: default
+title: PDF Text Extractor
+category: PDF Tools
+description: "Messy PDF se clean text nikalo - garbled Hindi/English text ko sahi Unicode me extract karein. Copy, download TXT free."
+keywords: pdf text extractor, pdf text copy fix, hindi pdf text, clean pdf text online free
+---
+
+<div class="tool-card" style="max-width:900px;">
+  <h1>📄 PDF Text Extractor</h1>
+  <p class="desc">
+    PDF se text copy karne par garbled / ulta / galat dikhe to yeh tool use karo.<br>
+    <strong>100% browser me</strong> — file kahin upload nahi hoti. Hindi + English dono support.
+  </p>
+
+  <div style="margin:18px 0;">
+    <input type="file" id="pdfInput" accept="application/pdf" style="margin-bottom:12px;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn" id="extractBtn" onclick="extractText()">Text Extract Karo</button>
+      <button class="btn secondary" id="copyBtn" onclick="copyAll()" style="display:none;">Copy All Text</button>
+      <button class="btn secondary" id="downloadTxtBtn" onclick="downloadTxt()" style="display:none;">Download .TXT</button>
+    </div>
+  </div>
+
+  <div id="status" style="font-size:14px; color:#666; margin-bottom:12px;"></div>
+
+  <div id="resultArea" style="display:none;">
+    <label style="font-weight:600; font-size:14px; display:block; margin-bottom:6px;">Extracted Clean Text (select karke copy kar sakte ho):</label>
+    <textarea id="output" rows="22" style="width:100%; font-family: 'Noto Sans', 'Tiro Devanagari Hindi', system-ui, sans-serif; font-size:14.5px; line-height:1.6; padding:14px; border:1px solid #d0d5dd; border-radius:10px; background:#fafbfc; resize:vertical;"></textarea>
+    <p style="font-size:12.5px; color:#888; margin-top:8px;">
+      Tip: Agar original PDF me font encoding kharab hai, to yahan se text almost hamesha sahi nikalta hai.
+    </p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  // Configure pdf.js worker
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  let fullText = '';
+
+  async function extractText() {
+    const fileInput = document.getElementById('pdfInput');
+    const file = fileInput.files[0];
+    if (!file) {
+      alert('Pehle PDF file select karo.');
+      return;
+    }
+
+    const status = document.getElementById('status');
+    const output = document.getElementById('output');
+    const resultArea = document.getElementById('resultArea');
+    const extractBtn = document.getElementById('extractBtn');
+
+    status.textContent = 'PDF load ho raha hai...';
+    extractBtn.disabled = true;
+    fullText = '';
+    output.value = '';
+
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const totalPages = pdf.numPages;
+
+      status.textContent = `Total ${totalPages} pages. Extract kar raha hoon...`;
+
+      let allPagesText = [];
+
+      for (let i = 1; i <= totalPages; i++) {
+        status.textContent = `Page ${i} / ${totalPages} extract ho raha hai...`;
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+
+        // Sort items by position (top to bottom, left to right) for better reading order
+        const items = textContent.items.slice().sort((a, b) => {
+          const yDiff = b.transform[5] - a.transform[5];
+          if (Math.abs(yDiff) > 5) return yDiff;
+          return a.transform[4] - b.transform[4];
+        });
+
+        let pageText = '';
+        let lastY = null;
+
+        items.forEach(item => {
+          if (!item.str) return;
+          const y = item.transform[5];
+          if (lastY !== null && Math.abs(y - lastY) > 8) {
+            pageText += '\n';
+          } else if (pageText && !pageText.endsWith(' ') && !pageText.endsWith('\n')) {
+            // small gap → space
+            pageText += ' ';
+          }
+          pageText += item.str;
+          lastY = y;
+        });
+
+        allPagesText.push(`--- Page ${i} ---\n${pageText.trim()}`);
+      }
+
+      fullText = allPagesText.join('\n\n');
+      output.value = fullText;
+      resultArea.style.display = 'block';
+      document.getElementById('copyBtn').style.display = 'inline-block';
+      document.getElementById('downloadTxtBtn').style.display = 'inline-block';
+      status.textContent = `✅ Done! ${totalPages} pages se text extract ho gaya. Ab aasani se copy kar sakte ho.`;
+    } catch (err) {
+      console.error(err);
+      status.textContent = 'Error: ' + (err.message || 'PDF process nahi ho paya');
+      alert('PDF process nahi ho paya. File corrupted to nahi?');
+    } finally {
+      extractBtn.disabled = false;
+    }
+  }
+
+  function copyAll() {
+    const text = document.getElementById('output').value;
+    if (!text) return;
+    if (typeof bgCopyText === 'function') {
+      bgCopyText(text);
+    } else {
+      navigator.clipboard.writeText(text).then(() => alert('Copy ho gaya!'));
+    }
+  }
+
+  function downloadTxt() {
+    const text = document.getElementById('output').value;
+    if (!text) return;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    if (typeof bgDownloadBlob === 'function') {
+      bgDownloadBlob(blob, 'extracted-text.txt');
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'extracted-text.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  }
+</script>
