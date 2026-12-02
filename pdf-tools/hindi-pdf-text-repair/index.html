@@ -1,0 +1,25 @@
+---
+layout: default
+title: Hindi PDF Text Repair (Legacy Fonts)
+category: PDF Tools
+description: Legacy Hindi PDF ka garbled text diagnose aur custom mapping se text repair karein. Browser-only beta.
+keywords: hindi pdf text repair, legacy hindi font, garbled pdf text
+---
+<div class="tool-card" style="max-width:960px;">
+<h1>🔧 Hindi PDF Text Repair (Legacy Fonts) — Beta</h1>
+<p class="desc">Purani Hindi PDFs mein text legacy font encoding mein ho sakta hai. Yeh tool text layer nikalta hai aur aapki mapping se repaired TXT deta hai; PDF layout ko nahi badalta.</p>
+<div style="padding:12px;border:1px solid #f0c36d;border-radius:8px;background:#fff8e7;margin:12px 0;"><strong>Important:</strong> Har font ki mapping alag hoti hai. Bina sahi map ke automatic correction ki guarantee nahi. Is beta se corrected PDF nahi, TXT milega. File browser mein hi process hoti hai.</div>
+<input type="file" id="pdfInput" accept="application/pdf">
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;"><button class="btn" id="analyzeBtn">PDF Text Check / Extract</button><button class="btn secondary" id="downloadBtn" disabled>Repaired TXT Download</button></div>
+<label for="mapInput" style="display:block;font-weight:600;margin:12px 0 5px;">Custom mapping (JSON object; optional)</label>
+<textarea id="mapInput" rows="5" style="width:100%;font-family:monospace;" placeholder='{"legacy text":"सही हिंदी"}'></textarea>
+<p style="font-size:12px;color:#777;">Left side mein exact extracted string aur right side mein sahi Unicode text dein. Pehle kuch words original PDF se verify karein.</p>
+<div id="status" style="margin:10px 0;min-height:22px;"></div><label for="output" style="display:block;font-weight:600;margin-bottom:5px;">Extracted / repaired text</label>
+<textarea id="output" rows="18" style="width:100%;font-family:'Noto Sans','Tiro Devanagari Hindi',system-ui,sans-serif;line-height:1.6;"></textarea></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let sourceText='';const input=document.getElementById('pdfInput'),output=document.getElementById('output'),status=document.getElementById('status'),download=document.getElementById('downloadBtn');
+document.getElementById('analyzeBtn').addEventListener('click',async()=>{const file=input.files[0];if(!file){alert('Pehle PDF select karein.');return;}status.textContent='PDF read ho rahi hai…';download.disabled=true;try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=[];for(let n=1;n<=pdf.numPages;n++){status.textContent='Page '+n+' / '+pdf.numPages+' extract ho raha hai…';const p=await pdf.getPage(n),c=await p.getTextContent();pages.push('--- Page '+n+' ---\n'+c.items.map(x=>x.str).join(' '));}sourceText=pages.join('\n\n');output.value=sourceText;status.textContent='Extract complete. Mapping add karke TXT download karein.';download.disabled=false;}catch(e){status.textContent='PDF read nahi ho payi: '+e.message;}});
+download.addEventListener('click',()=>{let text=sourceText;try{const map=JSON.parse(document.getElementById('mapInput').value||'{}');if(!map||Array.isArray(map)||typeof map!=='object')throw new Error('JSON object hona chahiye');for(const [from,to] of Object.entries(map))if(from)text=text.split(from).join(String(to));output.value=text;const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(input.files[0]?.name||'hindi-pdf').replace(/\.pdf$/i,'')+'-repaired.txt';a.click();URL.revokeObjectURL(url);status.textContent='TXT download ready. Mapping verify karein.';}catch(e){alert('Mapping JSON galat hai: '+e.message);}});
+</script>
