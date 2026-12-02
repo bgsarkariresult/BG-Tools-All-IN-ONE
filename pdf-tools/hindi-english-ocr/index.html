@@ -2,108 +2,305 @@
 layout: default
 title: Hindi English PDF OCR
 category: PDF Tools
-description: Free Hindi and English PDF OCR. Extract editable text from scanned or garbled PDFs and export searchable, selectable text.
-keywords: Hindi OCR, English OCR, PDF to text, Hindi PDF OCR, question paper OCR
+description: Free browser-based Hindi and English PDF OCR. Extract editable text from scanned PDFs page by page, choose page ranges, and export TXT, DOCX or PDF.
+keywords: Hindi PDF OCR, English PDF OCR, scanned PDF to text, Hindi English OCR, PDF text converter
 ---
-<div class="tool-card" style="max-width:1050px">
+
+<style>
+.pdfocr{--po-line:var(--border,#e5e7eb);--po-muted:var(--muted,#667085);max-width:1080px;margin:0 auto}
+.pdfocr *{box-sizing:border-box}
+.pdfocr .intro{color:var(--po-muted);line-height:1.7}
+.pdfocr .panel{background:var(--card,#fff);border:1px solid var(--po-line);border-radius:16px;padding:18px;margin:16px 0}
+.pdfocr .drop{border:2px dashed #0d9488;background:rgba(13,148,136,.06);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer}
+.pdfocr .drop.drag{background:rgba(13,148,136,.14);border-color:#0f766e}
+.pdfocr .drop strong{display:block;font-size:18px;margin-bottom:5px}
+.pdfocr .drop small{color:var(--po-muted)}
+.pdfocr .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:16px}
+.pdfocr label.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.pdfocr input[type=text],.pdfocr select{width:100%;padding:10px 12px;border:1px solid var(--po-line);border-radius:9px;background:var(--card,#fff);color:inherit;font:inherit}
+.pdfocr .check{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:400}
+.pdfocr .check input{width:17px;height:17px}
+.pdfocr .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.pdfocr button{border:0;border-radius:9px;padding:10px 15px;background:#0f766e;color:white;font:inherit;font-weight:700;cursor:pointer}
+.pdfocr button.secondary{background:#e8f3f1;color:#115e59}
+.pdfocr button:disabled{opacity:.45;cursor:not-allowed}
+.pdfocr .status{min-height:24px;color:var(--po-muted);font-size:14px;margin:10px 0}
+.pdfocr .track{height:9px;border-radius:99px;background:#e5e7eb;overflow:hidden}
+.pdfocr .track span{display:block;height:100%;width:0;background:#0d9488;transition:width .2s}
+.pdfocr .result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pdfocr textarea{display:block;width:100%;min-height:360px;margin-top:12px;padding:14px;border:1px solid var(--po-line);border-radius:12px;background:var(--card,#fff);color:inherit;font:15px/1.75 'Noto Sans Devanagari','Nirmala UI',system-ui,sans-serif;resize:vertical}
+.pdfocr .hint{font-size:13px;color:var(--po-muted);line-height:1.65}
+.pdfocr .hide{display:none!important}
+.pdfocr .fileinfo{font-size:13px;color:var(--po-muted);margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:600px){.pdfocr .panel{padding:13px}.pdfocr .drop{padding:22px 12px}.pdfocr button{flex:1 1 auto}}
+</style>
+
+<div class="tool-card pdfocr" style="--cat:#EA580C">
   <h1>📄 Hindi + English PDF OCR</h1>
-  <p class="desc">स्कैन या खराब कॉपी होने वाली PDF से हिंदी और English टेक्स्ट निकालें। Question paper, options, answers और explanation के लिए उपयोगी।</p>
-  <div style="border:1px solid var(--border-color,#ccc);border-radius:10px;padding:14px;margin:14px 0">
-    <b>PDF चुनें</b><br><br>
-    <input id="pdfFile" type="file" accept="application/pdf">
-    <p id="fileInfo" style="font-size:13px;color:var(--text-muted,#666)">PDF आपके browser में ही process होगी। Server पर upload नहीं होगी।</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="start">Hindi + English OCR शुरू करें</button>
-      <button class="btn" id="stop" disabled>रोकें</button>
+  <p class="intro">Scanned PDF या image-based PDF से हिंदी और English text निकालें। पेज चुनें, OCR के बाद टेक्स्ट सुधारें और TXT, DOCX या PDF में डाउनलोड करें। पूरी processing आपके browser में होती है।</p>
+
+  <section class="panel">
+    <div class="drop" id="pdfDrop" tabindex="0" role="button" aria-label="PDF file चुनें">
+      <strong>📂 PDF यहाँ drop करें या चुनने के लिए क्लिक करें</strong>
+      <small>एक PDF चुनें • अधिकतम आकार आपके device की memory पर निर्भर करेगा</small>
     </div>
-    <div id="status" role="status" aria-live="polite" style="margin-top:12px">PDF चुनें।</div>
-    <div style="height:8px;background:#e5e5e5;border-radius:8px;overflow:hidden"><div id="bar" style="height:8px;width:0;background:#16865b"></div></div>
-  </div>
-  <div style="border:1px solid var(--border-color,#ccc);border-radius:10px;padding:14px;margin:14px 0">
-    <h2 style="font-size:1.15rem">OCR सेटिंग</h2>
-    <label><input type="radio" name="quality" value="1.5"> Normal (तेज)</label><br>
-    <label><input type="radio" name="quality" value="2" checked> High (सुझाया गया)</label><br>
-    <label><input type="radio" name="quality" value="2.5"> Best (धीमा, ज्यादा RAM)</label>
-    <p style="font-size:12px;color:var(--text-muted,#666)">बहुत बड़ी PDF को छोटे भागों में प्रोसेस करें। 2-column pages में OCR का reading order जाँचें।</p>
-  </div>
-  <div style="border:1px solid var(--border-color,#ccc);border-radius:10px;padding:14px;margin:14px 0">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
-      <h2 style="font-size:1.15rem;margin:0">निकाला गया टेक्स्ट — सुधार सकते हैं</h2>
-      <span id="count" style="font-size:12px">0 अक्षर</span>
+    <input id="pdfFile" type="file" accept="application/pdf,.pdf" hidden>
+    <div id="fileInfo" class="fileinfo">अभी कोई PDF नहीं चुनी गई।</div>
+
+    <div class="grid">
+      <label class="field">OCR भाषा
+        <select id="lang">
+          <option value="hin+eng" selected>Hindi + English</option>
+          <option value="hin">केवल हिंदी</option>
+          <option value="eng">English only</option>
+        </select>
+      </label>
+      <label class="field">कौन-से पेज?
+        <input id="pageRange" type="text" placeholder="खाली = सभी | जैसे 1-5 या 1,3,7-9">
+      </label>
+      <label class="field">OCR Quality
+        <select id="quality">
+          <option value="1.5">Normal – तेज</option>
+          <option value="2" selected>High – Recommended</option>
+          <option value="2.5">Best – धीमा, अधिक memory</option>
+        </select>
+      </label>
+      <label class="field">Page Layout
+        <select id="psm">
+          <option value="3" selected>Automatic page layout</option>
+          <option value="6">Single text block</option>
+          <option value="4">Single column</option>
+          <option value="11">Scattered text</option>
+        </select>
+      </label>
     </div>
-    <textarea id="output" rows="22" spellcheck="false" placeholder="OCR पूरा होने पर टेक्स्ट यहाँ आएगा। आप यहीं गलत शब्द सुधार सकते हैं।" style="width:100%;box-sizing:border-box;margin-top:10px;line-height:1.75;font-family:inherit"></textarea>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn" id="copy" disabled>Copy Text</button>
-      <button class="btn" id="txt" disabled>Download TXT</button>
-      <button class="btn" id="print" disabled>PDF बनाएं / Print</button>
-      <button class="btn" id="clear">Clear</button>
+    <div class="actions">
+      <button id="start" disabled>▶ OCR शुरू करें</button>
+      <button id="stop" class="secondary" disabled>रोकें</button>
+      <button id="reset" class="secondary">Reset</button>
     </div>
-  </div>
-  <details style="margin:14px 0">
-    <summary><b>बेहतर OCR के लिए सुझाव</b></summary>
+    <div id="status" class="status" role="status" aria-live="polite">PDF चुनें और OCR शुरू करें।</div>
+    <div class="track"><span id="bar"></span></div>
+    <p class="hint">पहली बार Tesseract OCR engine और चुनी गई भाषा का data CDN से डाउनलोड होगा। इसके बाद browser cache से तेज़ load हो सकता है। PDF किसी server पर upload नहीं होती।</p>
+  </section>
+
+  <section class="panel">
+    <div class="result-head">
+      <div><strong>निकाला गया टेक्स्ट</strong><div id="count" class="hint">0 अक्षर • 0 शब्द</div></div>
+      <div class="actions" style="margin:0">
+        <button id="copy" class="secondary" disabled>📋 Copy</button>
+        <button id="txt" class="secondary" disabled>⬇ TXT</button>
+        <button id="docx" class="secondary" disabled>⬇ DOCX</button>
+        <button id="makePdf" class="secondary" disabled>⬇ PDF बनाएं</button>
+      </div>
+    </div>
+    <textarea id="output" spellcheck="false" placeholder="OCR पूरा होने पर text यहाँ आएगा। आप इसे यहीं सुधार सकते हैं।"></textarea>
+    <p class="hint">OCR की शुद्धता scan की quality, font और page layout पर निर्भर करती है। प्रश्न संख्या, विकल्प, मात्राएँ और technical शब्द मूल PDF से जाँचें। PDF export निकाले गए text से नई selectable PDF बनाता है; यह original page design को हूबहू नहीं रखता।</p>
+  </section>
+
+  <details class="panel">
+    <summary><strong>बेहतर परिणाम के लिए सुझाव</strong></summary>
     <ul>
-      <li>PDF में पेज साफ और सीधा होना चाहिए।</li>
-      <li>हिंदी और English दोनों के लिए Hindi + English OCR इस्तेमाल होता है।</li>
-      <li>प्रश्न संख्या, (a)-(d), उत्तर और व्याख्या को मूल पेज से मिलाकर जाँचें।</li>
-      <li>पुराने Kruti Dev/Chanakya जैसे legacy fonts की गलत text mapping को OCR दृश्य पेज से दोबारा पढ़ता है।</li>
-      <li>OCR में 100% शुद्धता की गारंटी नहीं होती; तकनीकी शब्द और अंक विशेष रूप से जाँचें।</li>
+      <li>सीधा, साफ और 200–300 DPI scan बेहतर रहता है।</li>
+      <li>बहुत बड़ी PDF को page range में छोटे हिस्सों में चलाएँ, जैसे 1-10 फिर 11-20।</li>
+      <li>दो कॉलम वाले पेज में reading order को OCR के बाद जाँचें।</li>
+      <li>पुराने Kruti Dev/Chanakya जैसे non-Unicode fonts में OCR दृश्य अक्षरों को पढ़ेगा; परिणाम की जाँच जरूरी है।</li>
+      <li>किसी भी OCR में 100% accuracy की गारंटी नहीं होती।</li>
     </ul>
   </details>
-  <p style="font-size:12px;color:var(--text-muted,#666)">Free browser-based tool. पहली बार OCR language data CDN से डाउनलोड होगा। PDF आपके device से बाहर upload नहीं होती। Print/PDF विकल्प निकाले गए editable text को selectable PDF में बदलता है; यह original page layout की हूबहू copy नहीं है।</p>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-(()=> {
- const $=id=>document.getElementById(id);
- if(!window.pdfjsLib||!window.Tesseract){$('status').textContent='Libraries load नहीं हुईं। Internet check करके reload करें।';return;}
- pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
- let cancelled=false, worker=null, baseName='ocr-output';
- const setStatus=(s,p)=>{$('status').textContent=s;if(p!==undefined)$('bar').style.width=p+'%';};
- const update=()=>{const n=$('output').value.length;$('count').textContent=n.toLocaleString('en-IN')+' अक्षर';const ok=!!$('output').value.trim();$('copy').disabled=!ok;$('txt').disabled=!ok;$('print').disabled=!ok;};
- $('output').addEventListener('input',update);
- $('clear').onclick=()=>{$('output').value='';update();setStatus('Text साफ कर दिया गया।',0);};
- $('stop').onclick=()=>{cancelled=true;setStatus('रोकने का अनुरोध भेज दिया गया…');};
- $('start').onclick=async()=>{
-  const file=$('pdfFile').files[0];if(!file){alert('पहले PDF चुनें।');return;}
-  cancelled=false;$('start').disabled=true;$('stop').disabled=false;$('output').value='';update();
-  baseName=file.name.replace(/\.pdf$/i,'')||'ocr-output';
-  $('fileInfo').textContent=file.name+' • '+(file.size/1048576).toFixed(2)+' MB';
-  try{
-   setStatus('PDF पढ़ रहे हैं…',2);
-   const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
-   worker=await Tesseract.createWorker('hin+eng',1,{logger:m=>{
-    if(m.status==='recognizing text')setStatus('OCR चल रहा है… '+Math.round((m.progress||0)*100)+'%',Math.round((m.progress||0)*100));
-   }});
-   const all=[];
-   for(let p=1;p<=doc.numPages;p++){
-    if(cancelled)break;
-    setStatus('पेज '+p+'/'+doc.numPages+' तैयार हो रहा है…',Math.round((p-1)/doc.numPages*100));
-    const page=await doc.getPage(p), original=page.getViewport({scale:1});
-    const scale=Math.min(Number(document.querySelector('input[name="quality"]:checked').value),2800/Math.max(original.width,original.height));
-    const viewport=page.getViewport({scale});
-    const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-    const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-    await page.render({canvasContext:ctx,viewport}).promise;
-    const result=await worker.recognize(canvas);
-    const text=(result.data.text||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-    all.push('========== PAGE '+p+' ==========\n'+text);
-    $('output').value=all.join('\n\n');update();
-    canvas.width=1;canvas.height=1;
-    setStatus('पेज '+p+'/'+doc.numPages+' पूरा • '+$('output').value.length+' अक्षर',Math.round(p/doc.numPages*100));
-   }
-   if(cancelled)setStatus('OCR रोक दिया गया। अब तक निकला टेक्स्ट सुरक्षित है।',100);
-   else setStatus('OCR पूरा! टेक्स्ट जाँचें, सुधारें और TXT या PDF बनाएं।',100);
-  }catch(e){setStatus('समस्या: '+(e.message||e));}
-  finally{if(worker){await worker.terminate();worker=null;}$('start').disabled=false;$('stop').disabled=true;update();}
- };
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('output').value);setStatus('पूरा टेक्स्ट copy हो गया।',100);}catch(e){$('output').select();setStatus('Text select किया गया; Ctrl+C दबाएँ।');}};
- $('txt').onclick=()=>{const blob=new Blob([$('output').value],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=baseName+'-hindi-english-ocr.txt';a.click();URL.revokeObjectURL(u);};
- $('print').onclick=()=>{
-  const w=window.open('','_blank');if(!w){alert('Pop-up allow करें, फिर PDF बनाएं दबाएँ।');return;}
-  const safe=$('output').value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>'+baseName+' OCR</title><style>@page{size:A4;margin:18mm}body{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;color:#111;font-size:11pt;line-height:1.65}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}h1{font-size:16pt} @media print{button{display:none}}</style></head><body><h1>'+baseName.replace(/&/g,'&amp;').replace(/</g,'&lt;')+' — OCR Text</h1><pre>'+safe+'</pre><script>window.onload=()=>window.print()<\/script></body></html>');
-  w.document.close();
- };
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const drop = $("pdfDrop"), fileInput = $("pdfFile");
+  let selectedFile = null, busy = false, cancelRequested = false, worker = null;
+  let baseName = "ocr-text";
+
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+
+  function status(message, percent) {
+    $("status").textContent = message;
+    if (typeof percent === "number") $("bar").style.width = Math.max(0, Math.min(100, percent)) + "%";
+  }
+  function updateOutputState() {
+    const value = $("output").value;
+    const words = value.trim() ? value.trim().split(/\s+/).length : 0;
+    $("count").textContent = value.length.toLocaleString("en-IN") + " अक्षर • " + words.toLocaleString("en-IN") + " शब्द";
+    const enabled = !!value.trim();
+    ["copy","txt","docx","makePdf"].forEach(id => $(id).disabled = !enabled);
+  }
+  function setFile(file) {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
+      status("कृपया PDF file चुनें।", 0);
+      return;
+    }
+    selectedFile = file;
+    baseName = file.name.replace(/\.pdf$/i, "").replace(/[^\p{L}\p{N}_-]+/gu, "-") || "ocr-text";
+    $("fileInfo").textContent = file.name + " • " + (file.size / 1048576).toFixed(2) + " MB";
+    $("start").disabled = busy;
+    status("PDF तैयार है। OCR शुरू कर सकते हैं।", 0);
+  }
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+  ["dragenter","dragover"].forEach(name => drop.addEventListener(name, e => { e.preventDefault(); drop.classList.add("drag"); }));
+  ["dragleave","drop"].forEach(name => drop.addEventListener(name, e => { e.preventDefault(); drop.classList.remove("drag"); }));
+  drop.addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+  fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+  $("output").addEventListener("input", updateOutputState);
+
+  function parsePageRange(value, total) {
+    if (!value.trim()) return Array.from({length:total}, (_,i)=>i+1);
+    const set = new Set();
+    value.split(",").forEach(part => {
+      const item = part.trim();
+      if (!item) return;
+      const match = item.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (match) {
+        const first = Number(match[1]), last = Number(match[2]);
+        if (first < 1 || last < first || last > total) throw new Error("Page range 1 से " + total + " के बीच सही क्रम में दें।");
+        for (let n=first;n<=last;n++) set.add(n);
+      } else if (/^\d+$/.test(item)) {
+        const n = Number(item);
+        if (n < 1 || n > total) throw new Error("Page " + n + " PDF में मौजूद नहीं है।");
+        set.add(n);
+      } else {
+        throw new Error("Page range का format सही नहीं है। उदाहरण: 1-5 या 1,3,7-9");
+      }
+    });
+    return Array.from(set).sort((a,b)=>a-b);
+  }
+
+  $("start").addEventListener("click", async () => {
+    if (busy || !selectedFile) return;
+    if (!window.pdfjsLib || !window.Tesseract) {
+      status("OCR libraries load नहीं हुईं। Internet check करके page reload करें।", 0);
+      return;
+    }
+    busy = true; cancelRequested = false;
+    $("start").disabled = true; $("stop").disabled = false; $("reset").disabled = true;
+    $("output").value = ""; updateOutputState(); status("PDF पढ़ रहे हैं…", 1);
+    let pdf = null;
+    try {
+      pdf = await pdfjsLib.getDocument({data: await selectedFile.arrayBuffer()}).promise;
+      const pages = parsePageRange($("pageRange").value, pdf.numPages);
+      if (!pages.length) throw new Error("कम से कम एक valid page चुनें।");
+      const lang = $("lang").value;
+      const scaleChoice = Number($("quality").value);
+      status("OCR engine और " + lang.replace("+"," + ") + " language data load हो रहा है…", 2);
+      worker = await Tesseract.createWorker(lang, 1, {
+        logger: message => {
+          if (message.status === "recognizing text") {
+            const progress = (Number(message.progress) || 0);
+            const current = Number(window.__pdfOcrPageIndex || 0);
+            const overall = ((current + progress) / pages.length) * 100;
+            status("Page OCR चल रहा है… " + Math.round(progress*100) + "%", overall);
+          }
+        }
+      });
+      await worker.setParameters({
+        tessedit_pageseg_mode: $("psm").value,
+        preserve_interword_spaces: "1"
+      });
+
+      const blocks = [];
+      for (let index=0; index<pages.length; index++) {
+        if (cancelRequested) break;
+        const pageNumber = pages[index];
+        window.__pdfOcrPageIndex = index;
+        status("Page " + pageNumber + " / " + pdf.numPages + " render हो रहा है… (" + (index+1) + "/" + pages.length + ")", (index/pages.length)*100);
+        const page = await pdf.getPage(pageNumber);
+        const initialViewport = page.getViewport({scale:1});
+        const requestedScale = scaleChoice;
+        const safeScale = Math.min(requestedScale, 2800 / Math.max(initialViewport.width, initialViewport.height));
+        const viewport = page.getViewport({scale:safeScale});
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const context = canvas.getContext("2d", {alpha:false});
+        context.fillStyle = "#fff"; context.fillRect(0,0,canvas.width,canvas.height);
+        await page.render({canvasContext:context, viewport}).promise;
+        if (cancelRequested) { canvas.width=1; canvas.height=1; break; }
+        const recognized = await worker.recognize(canvas);
+        const cleanText = (recognized.data.text || "")
+          .replace(/\r/g,"")
+          .replace(/[ \t]+\n/g,"\n")
+          .replace(/\n{3,}/g,"\n\n")
+          .trim();
+        blocks.push("========== PAGE " + pageNumber + " ==========\n" + cleanText);
+        $("output").value = blocks.join("\n\n");
+        updateOutputState();
+        canvas.width=1; canvas.height=1;
+        status("Page " + pageNumber + " पूरा • " + blocks.length + "/" + pages.length + " pages", ((index+1)/pages.length)*100);
+      }
+      if (cancelRequested) status("OCR रोक दिया गया। अब तक निकला text सुरक्षित है।", 100);
+      else status("OCR पूरा! " + pages.length + " चुने हुए pages process हुए।", 100);
+    } catch (error) {
+      console.error(error);
+      status("समस्या: " + (error && error.message ? error.message : String(error)), 0);
+    } finally {
+      if (worker) { try { await worker.terminate(); } catch(e) {} worker = null; }
+      if (pdf) { try { await pdf.destroy(); } catch(e) {} }
+      busy = false; $("start").disabled = !selectedFile; $("stop").disabled = true; $("reset").disabled = false;
+      updateOutputState();
+    }
+  });
+
+  $("stop").addEventListener("click", () => {
+    if (!busy) return;
+    cancelRequested = true;
+    status("रोकने का अनुरोध भेजा गया है। चल रहा page पूरा होने पर रुकेगा।");
+  });
+  $("reset").addEventListener("click", () => {
+    if (busy) return;
+    selectedFile = null; fileInput.value = ""; $("fileInfo").textContent = "अभी कोई PDF नहीं चुनी गई।";
+    $("pageRange").value = ""; $("output").value = ""; updateOutputState(); status("Reset हो गया।", 0);
+  });
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = filename;
+    document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  $("copy").addEventListener("click", async () => {
+    const text = $("output").value;
+    try { await navigator.clipboard.writeText(text); status("Text copy हो गया।", 100); }
+    catch(e) { $("output").focus(); $("output").select(); status("Text select किया गया है। Ctrl+C दबाएँ।"); }
+  });
+  $("txt").addEventListener("click", () => {
+    downloadBlob(new Blob(["\ufeff", $("output").value], {type:"text/plain;charset=utf-8"}), baseName + "-ocr.txt");
+  });
+  $("docx").addEventListener("click", async () => {
+    const button = $("docx"); button.disabled = true; button.textContent = "DOCX बना रहे हैं…";
+    try {
+      const {Document,Packer,Paragraph,TextRun} = await import("https://esm.sh/docx@9.5.1");
+      const paragraphs = $("output").value.split("\n").map(line => new Paragraph({
+        children:[new TextRun({text:line, font:"Nirmala UI"})]
+      }));
+      const documentFile = new Document({sections:[{children:paragraphs}]});
+      const blob = await Packer.toBlob(documentFile);
+      downloadBlob(blob, baseName + "-ocr.docx");
+      status("DOCX तैयार है।", 100);
+    } catch(error) { status("DOCX export error: " + (error.message || error)); }
+    finally { button.disabled = !$("output").value.trim(); button.textContent = "⬇ DOCX"; }
+  });
+  $("makePdf").addEventListener("click", () => {
+    const popup = window.open("", "_blank");
+    if (!popup) { status("PDF बनाने के लिए browser में pop-up allow करें।"); return; }
+    const escapeHtml = value => value.replace(/[&<>]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[ch]));
+    const safeTitle = escapeHtml(baseName);
+    const safeText = escapeHtml($("output").value);
+    popup.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>'+safeTitle+' OCR</title><style>@page{size:A4;margin:18mm}body{font-family:"Nirmala UI","Mangal","Noto Sans Devanagari",sans-serif;color:#111;font-size:11pt;line-height:1.65}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}</style></head><body><h2>'+safeTitle+' — OCR Text</h2><pre>'+safeText+'</pre><script>window.onload=()=>window.print()<\/script></body></html>');
+    popup.document.close();
+  });
+  updateOutputState();
 })();
 </script>
