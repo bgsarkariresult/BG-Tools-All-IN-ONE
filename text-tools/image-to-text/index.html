@@ -396,7 +396,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
             await w.setParameters({tessedit_pageseg_mode:"4",preserve_interword_spaces:"1",user_defined_dpi:"300"});
             var lr=await w.recognize(left);
             var rr=await w.recognize(right);
-            recognizedText=((lr.data&&lr.data.text)||"").trim()+"\\n\\n"+((rr.data&&rr.data.text)||"").trim();
+            recognizedText=((lr.data&&lr.data.text)||"").trim()+"\n\n"+((rr.data&&rr.data.text)||"").trim();
             await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1"});
           }else{
             var r=await w.recognize(src);
