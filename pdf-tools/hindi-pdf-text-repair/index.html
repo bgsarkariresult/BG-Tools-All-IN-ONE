@@ -1,25 +1,42 @@
 ---
 layout: default
-title: Hindi PDF Text Repair (Legacy Fonts)
+title: Universal PDF Repair & OCR
 category: PDF Tools
-description: Legacy Hindi PDF ka garbled text diagnose aur custom mapping se text repair karein. Browser-only beta.
-keywords: hindi pdf text repair, legacy hindi font, garbled pdf text
+description: Recover garbled text with custom legacy-font maps, OCR scanned Hindi/English PDFs, and export a visually preserved PDF.
+keywords: universal pdf repair, hindi pdf repair, scanned pdf ocr, legacy hindi font
 ---
-<div class="tool-card" style="max-width:960px;">
-<h1>🔧 Hindi PDF Text Repair (Legacy Fonts) — Beta</h1>
-<p class="desc">Purani Hindi PDFs mein text legacy font encoding mein ho sakta hai. Yeh tool text layer nikalta hai aur aapki mapping se repaired TXT deta hai; PDF layout ko nahi badalta.</p>
-<div style="padding:12px;border:1px solid #f0c36d;border-radius:8px;background:#fff8e7;margin:12px 0;"><strong>Important:</strong> Har font ki mapping alag hoti hai. Bina sahi map ke automatic correction ki guarantee nahi. Is beta se corrected PDF nahi, TXT milega. File browser mein hi process hoti hai.</div>
-<input type="file" id="pdfInput" accept="application/pdf">
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;"><button class="btn" id="analyzeBtn">PDF Text Check / Extract</button><button class="btn secondary" id="downloadBtn" disabled>Repaired TXT Download</button></div>
-<label for="mapInput" style="display:block;font-weight:600;margin:12px 0 5px;">Custom mapping (JSON object; optional)</label>
-<textarea id="mapInput" rows="5" style="width:100%;font-family:monospace;" placeholder='{"legacy text":"सही हिंदी"}'></textarea>
-<p style="font-size:12px;color:#777;">Left side mein exact extracted string aur right side mein sahi Unicode text dein. Pehle kuch words original PDF se verify karein.</p>
-<div id="status" style="margin:10px 0;min-height:22px;"></div><label for="output" style="display:block;font-weight:600;margin-bottom:5px;">Extracted / repaired text</label>
-<textarea id="output" rows="18" style="width:100%;font-family:'Noto Sans','Tiro Devanagari Hindi',system-ui,sans-serif;line-height:1.6;"></textarea></div>
+<div class="tool-card" style="max-width:1000px">
+<h1>🛠️ Universal PDF Repair & OCR</h1>
+<p class="desc">Text-based, scanned aur legacy Hindi-font PDFs ke liye recovery toolkit. Processing browser mein hoti hai.</p>
+<div style="padding:12px;border:1px solid #d6a84b;border-radius:8px;background:#fff8e8;margin:12px 0"><b>Important:</b> Proprietary/legacy font ko bina uske font-map ke 100% decode karna possible nahi. OCR galti kar sakta hai. Original PDF safe rakhein aur output verify karein.</div>
+<label><b>1. PDF select karein</b></label><br><input id="pdfFile" type="file" accept="application/pdf">
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="extract">A. Existing text extract</button><button class="btn" id="ocr">B. Hindi + English OCR</button></div>
+<h2 style="font-size:1.1rem">2. Legacy font mapping (optional)</h2>
+<p>Garbled text ke liye exact old-string → Unicode mapping JSON mein dein.</p>
+<textarea id="mapping" rows="4" style="width:100%;font-family:monospace" placeholder='{"old text":"सही हिंदी"}'></textarea>
+<button class="btn" id="apply" style="margin:8px 0">Apply mapping</button>
+<div id="status" role="status" style="padding:10px 0">PDF select karein.</div><div style="height:7px;background:#eee"><div id="bar" style="height:7px;width:0;background:#16865b"></div></div>
+<label for="output"><b>3. Recovered text (editable)</b></label>
+<textarea id="output" rows="18" style="width:100%;line-height:1.6" placeholder="Extracted/OCR text yahan aayega"></textarea>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="txt" disabled>Download recovered TXT</button><button class="btn" id="pdf" disabled>Download visual OCR PDF</button></div>
+<p style="font-size:12px;color:#666">Visual OCR PDF page appearance ko images ke roop mein preserve karta hai; yeh searchable text-layer PDF nahi hoga. Copy/search ke liye TXT use karein. Original PDF ki quality aur layout ko safe rakhne ke liye original alag rakhein.</p><div id="summary"></div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
+(()=>{const $=x=>document.getElementById(x);if(!window.pdfjsLib||!window.Tesseract||!window.PDFLib){$('status').textContent='Libraries load nahi hui. Internet check karke reload karein.';return}
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-let sourceText='';const input=document.getElementById('pdfInput'),output=document.getElementById('output'),status=document.getElementById('status'),download=document.getElementById('downloadBtn');
-document.getElementById('analyzeBtn').addEventListener('click',async()=>{const file=input.files[0];if(!file){alert('Pehle PDF select karein.');return;}status.textContent='PDF read ho rahi hai…';download.disabled=true;try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=[];for(let n=1;n<=pdf.numPages;n++){status.textContent='Page '+n+' / '+pdf.numPages+' extract ho raha hai…';const p=await pdf.getPage(n),c=await p.getTextContent();pages.push('--- Page '+n+' ---\n'+c.items.map(x=>x.str).join(' '));}sourceText=pages.join('\n\n');output.value=sourceText;status.textContent='Extract complete. Mapping add karke TXT download karein.';download.disabled=false;}catch(e){status.textContent='PDF read nahi ho payi: '+e.message;}});
-download.addEventListener('click',()=>{let text=sourceText;try{const map=JSON.parse(document.getElementById('mapInput').value||'{}');if(!map||Array.isArray(map)||typeof map!=='object')throw new Error('JSON object hona chahiye');for(const [from,to] of Object.entries(map))if(from)text=text.split(from).join(String(to));output.value=text;const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(input.files[0]?.name||'hindi-pdf').replace(/\.pdf$/i,'')+'-repaired.txt';a.click();URL.revokeObjectURL(url);status.textContent='TXT download ready. Mapping verify karein.';}catch(e){alert('Mapping JSON galat hai: '+e.message);}});
+let nativeText='',ocrText='',visualBytes=null,baseName='recovered';
+const file=()=>{const f=$('pdfFile').files[0];if(!f){alert('PDF select karein');return null}baseName=f.name.replace(/\.pdf$/i,'');return f};
+const status=(s,p)=>{$('status').textContent=s;if(p!==undefined)$('bar').style.width=p+'%'};
+const enable=()=>{$('txt').disabled=!$('output').value.trim()};
+const save=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+const open=async f=>pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+$('extract').onclick=async()=>{const f=file();if(!f)return;try{const doc=await open(f),pages=[];for(let n=1;n<=doc.numPages;n++){const p=await doc.getPage(n),t=await p.getTextContent();pages.push('--- Page '+n+' ---\n'+t.items.map(x=>x.str).join(' '));status('Extracting page '+n+'/'+doc.numPages,100*n/doc.numPages)}nativeText=pages.join('\n\n');$('output').value=nativeText;enable();$('summary').textContent='Pages: '+doc.numPages+'. Agar Hindi garbled hai ya text nahi mila, OCR try karein.';status('Text extraction complete.')}catch(e){status('Error: '+e.message)}};
+$('apply').onclick=()=>{try{const m=JSON.parse($('mapping').value||'{}');if(!m||Array.isArray(m)||typeof m!=='object')throw Error('JSON object required');let s=$('output').value||nativeText||ocrText;if(!s)throw Error('Pehle extract ya OCR karein');for(const [a,b] of Object.entries(m))if(a)s=s.split(a).join(String(b));$('output').value=s;enable();status('Mapping applied. Output verify karein.')}catch(e){alert('Mapping error: '+e.message)}};
+$('ocr').onclick=async()=>{const f=file();if(!f)return;let worker;try{visualBytes=null;$('pdf').disabled=true;const doc=await open(f),out=await PDFLib.PDFDocument.create(),pages=[];status('Hindi + English OCR engine load ho raha hai…',0);worker=await Tesseract.createWorker('hin+eng');for(let n=1;n<=doc.numPages;n++){const p=await doc.getPage(n),v0=p.getViewport({scale:1}),scale=Math.min(1.7,2200/Math.max(v0.width,v0.height)),v=p.getViewport({scale});const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);await p.render({canvasContext:ctx,viewport:v}).promise;const jpg=await out.embedJpg(c.toDataURL('image/jpeg',.88)),op=out.addPage([v0.width,v0.height]);op.drawImage(jpg,{x:0,y:0,width:v0.width,height:v0.height});const r=await worker.recognize(c);pages.push('--- Page '+n+' ---\n'+(r.data.text||'').trim());status('OCR page '+n+'/'+doc.numPages,100*n/doc.numPages);c.width=1;c.height=1}ocrText=pages.join('\n\n');$('output').value=ocrText;enable();visualBytes=await out.save();$('pdf').disabled=false;$('summary').textContent='OCR complete. Visual PDF pages as images; OCR text TXT mein available.';status('OCR complete.')}catch(e){status('OCR failed: '+e.message)}finally{if(worker)await worker.terminate()}};
+$('txt').onclick=()=>save(new Blob([$('output').value],{type:'text/plain;charset=utf-8'}),baseName+'-recovered.txt');
+$('pdf').onclick=()=>{if(visualBytes)save(new Blob([visualBytes],{type:'application/pdf'}),baseName+'-visual-ocr.pdf')};$('output').oninput=enable;
+})();
 </script>
