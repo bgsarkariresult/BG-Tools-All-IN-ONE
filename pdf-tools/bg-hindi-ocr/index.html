@@ -165,7 +165,7 @@ async function runPage(){
 }
 async function runAll(){
  if(!engineReady){await initEngine();if(!engineReady)return;}
- setBusy(true);const start=Number($('pageNo').value)||1;const end=pageCount;const results=[];
+ setBusy(true);const start=1;const end=pageCount;const results=[];
  try{
   for(let p=start;p<=end;p++){currentPage=p;await renderPage();say('OCR चल रहा है: Page '+p+'/'+end,Math.round((p-start)/(end-start+1)*100));const t=await runPage();results.push('--- Page '+p+' ---\n'+t);setText(results.join('\n\n'));say('Page '+p+'/'+end+' complete',Math.round((p-start+1)/(end-start+1)*100));}
   say('OCR पूरा हुआ। टेक्स्ट सुधारें और डाउनलोड करें।',100);
