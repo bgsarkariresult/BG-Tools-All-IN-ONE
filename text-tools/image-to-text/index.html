@@ -370,7 +370,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
           // Scanned exam books often have two columns, mixed Hindi/English and answer boxes.
           // When the first pass is almost blank, test alternate segmentation modes and keep
           // the pass that actually returns the most readable text.
-          function textSize(value){return (value||"").replace(/[\\s\\p{P}\\p{S}]/gu,"").length;}
+          function textSize(value){return (value||"").replace(/[\s\p{P}\p{S}]/gu,"").length;}
           if(textSize(recognizedText)<80 && !stopFlag){
             setStatus("Text kam mila — page layout ke 4 tareekon se dobara OCR ho raha hai: "+label);
             var bestText=recognizedText, modes=["3","4","6","11"];
