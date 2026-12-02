@@ -367,19 +367,40 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
           var src=clean?preprocess(canvas):upscaleForOcr(canvas);
           var r=await w.recognize(src);
           var recognizedText=(r.data && r.data.text) || "";
-          // Some book scans are laid out as one text block; PSM 3 can return an empty result.
-          // Retry automatically with single-block and sparse-text segmentation before showing blank output.
-          if(looksEmptyOrWeak(recognizedText) && !stopFlag){
-            setStatus("Text kam mila — alternate page layout se dobara OCR kar rahe hain: "+label);
-            await w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1",user_defined_dpi:"300"});
-            var retry=await w.recognize(src);
-            if(((retry.data && retry.data.text)||"").trim().length>recognizedText.trim().length) recognizedText=retry.data.text;
-            if(looksEmptyOrWeak(recognizedText) && !stopFlag){
-              await w.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1",user_defined_dpi:"300"});
-              retry=await w.recognize(src);
-              if(((retry.data && retry.data.text)||"").trim().length>recognizedText.trim().length) recognizedText=retry.data.text;
+          // Scanned exam books often have two columns, mixed Hindi/English and answer boxes.
+          // When the first pass is almost blank, test alternate segmentation modes and keep
+          // the pass that actually returns the most readable text.
+          function textSize(value){return (value||"").replace(/[\\s\\p{P}\\p{S}]/gu,"").length;}
+          if(textSize(recognizedText)<80 && !stopFlag){
+            setStatus("Text kam mila — page layout ke 4 tareekon se dobara OCR ho raha hai: "+label);
+            var bestText=recognizedText, modes=["3","4","6","11"];
+            for(var mi=0;mi<modes.length && !stopFlag;mi++){
+              await w.setParameters({tessedit_pageseg_mode:modes[mi],preserve_interword_spaces:"1",user_defined_dpi:"300"});
+              var retry=await w.recognize(src);
+              var retryText=(retry.data && retry.data.text)||"";
+              if(textSize(retryText)>textSize(bestText)) bestText=retryText;
             }
+            recognizedText=bestText;
             await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1"});
+            // If Best traineddata still returns almost nothing, retry once with the
+            // lightweight bundled model; this also recovers from incompatible language files.
+            if(textSize(recognizedText)<80 && qual==="best" && !stopFlag){
+              setStatus("Best model se text nahi mila — Fast OCR model se retry ho raha hai: "+label);
+              w=await getWorker(lang,psm,"fast");
+              var fast=await w.recognize(src);
+              recognizedText=(fast.data && fast.data.text)||recognizedText;
+              if(textSize(recognizedText)<80 && !stopFlag){
+                var fastBest=recognizedText;
+                for(var fj=0;fj<["4","6","11"].length && !stopFlag;fj++){
+                  var fm=["4","6","11"][fj];
+                  await w.setParameters({tessedit_pageseg_mode:fm,preserve_interword_spaces:"1",user_defined_dpi:"300"});
+                  var fr=await w.recognize(src), ft=(fr.data && fr.data.text)||"";
+                  if(textSize(ft)>textSize(fastBest)) fastBest=ft;
+                }
+                recognizedText=fastBest;
+              }
+              await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1"});
+            }
           }
           var finalText=tidy(recognizedText,dropBlank,digits);
           if(!finalText) finalText="⚠️ इस पेज से OCR टेक्स्ट नहीं मिला। Original image साफ/सीधी है या नहीं जाँचें, फिर Quality में Best और Page layout में Single block चुनकर दोबारा चलाएँ।";
