@@ -65,6 +65,12 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
           <option value="hin">Sirf Hindi</option>
         </select>
       </label>
+      <label class="f">Quality
+        <select id="qual">
+          <option value="best" selected>Best (zyada accurate, pehli baar ~35 MB)</option>
+          <option value="fast">Fast (halka, kam accurate)</option>
+        </select>
+      </label>
       <label class="f">Page layout
         <select id="psm">
           <option value="3" selected>Auto (zyada tar pages)</option>
@@ -76,6 +82,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
       <div>
         <label class="chk"><input type="checkbox" id="clean"> Image saaf karo (sirf dhundhle / halke scan ke liye)</label>
         <label class="chk"><input type="checkbox" id="lines"> Khali lines hata do</label>
+        <label class="chk"><input type="checkbox" id="digits" checked> Hindi ank (०-९) ko 0-9 mein badlo</label>
       </div>
     </div>
 
@@ -115,7 +122,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
   var queue = [];            // File objects
   var results = [];          // {label, text}
   var running = false, stopFlag = false;
-  var worker = null, workerLang = null, workerPsm = null, currentPageProg = 0;
+  var worker = null, workerLang = null, workerPsm = null, workerQual = null, currentPageProg = 0;
 
   var drop=$("drop"), pick=$("pick");
   drop.addEventListener("click",function(){pick.click()});
@@ -229,28 +236,38 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
   }
 
   // ---------- OCR ----------
-  async function getWorker(lang,psm){
-    if(worker && workerLang===lang){
+  async function getWorker(lang,psm,qual){
+    if(worker && workerLang===lang && workerQual===qual){
       if(workerPsm!==psm){ await worker.setParameters({tessedit_pageseg_mode:psm}); workerPsm=psm; }
       return worker;
     }
     if(worker){ try{await worker.terminate()}catch(e){} worker=null; }
     if(!window.Tesseract) throw new Error("OCR library load nahi hui. Internet check karo aur page refresh karo.");
-    setStatus("OCR engine + "+lang.replace("+"," & ")+" language data load ho raha hai…");
-    worker=await Tesseract.createWorker(lang,1,{
-      logger:function(m){
-        if(m.status==="recognizing text"){ currentPageProg=m.progress; updatePageBar(); }
-        else if(/loading|initializ/.test(m.status||"")){ setBar(m.progress*0.1); }
+    setStatus("OCR engine + "+lang.replace("+"," & ")+" language data load ho raha hai ("+(qual==="best"?"Best":"Fast")+")…");
+    var logger=function(m){
+      if(m.status==="recognizing text"){ currentPageProg=m.progress; updatePageBar(); }
+      else if(/loading|initializ/.test(m.status||"")){ setBar(m.progress*0.1); }
+    };
+    if(qual==="best"){
+      try{
+        worker=await Tesseract.createWorker(lang,1,{langPath:"https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_best@4.1.0",gzip:false,logger:logger});
+      }catch(e){
+        console.warn("Best model load fail, Fast par ja raha hai",e);
+        setStatus("Best model load nahi hua, Fast model use ho raha hai…");
+        worker=null; qual="fast";
       }
-    });
+    }
+    if(!worker) worker=await Tesseract.createWorker(lang,1,{logger:logger});
     await worker.setParameters({tessedit_pageseg_mode:psm, preserve_interword_spaces:"1"});
+    workerQual=qual;
     workerLang=lang; workerPsm=psm;
     return worker;
   }
   var doneCount=0, estTotal=0;
   function updatePageBar(){ setBar(estTotal? (doneCount+currentPageProg)/estTotal : currentPageProg); }
 
-  function tidy(text,dropBlank){
+  function tidy(text,dropBlank,digits){
+    if(digits) text=text.replace(/[०-९]/g,function(d){return String(d.charCodeAt(0)-0x966)});
     text=text.replace(/\r/g,"").replace(/[ \t]+\n/g,"\n");
     text = dropBlank ? text.split("\n").filter(function(l){return l.trim()}).join("\n") : text.replace(/\n{3,}/g,"\n\n");
     return text.trim();
@@ -292,9 +309,9 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     running=true; stopFlag=false; $("msg").textContent="";
     $("go").disabled=true; $("stop").classList.remove("hide"); $("progCard").classList.remove("hide");
     results=[]; $("out").textContent=""; doneCount=0; estTotal=queue.length; currentPageProg=0; setBar(0);
-    var lang=$("lang").value, psm=$("psm").value, clean=$("clean").checked, dropBlank=$("lines").checked;
+    var lang=$("lang").value, psm=$("psm").value, qual=$("qual").value, clean=$("clean").checked, dropBlank=$("lines").checked, digits=$("digits").checked;
     try{
-      var w=await getWorker(lang,psm);
+      var w=await getWorker(lang,psm,qual);
       var pageNo=0;
       for(var fi=0; fi<queue.length && !stopFlag; fi++){
         var f=queue[fi];
@@ -306,7 +323,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
           currentPageProg=0; updatePageBar();
           var src=clean?preprocess(canvas):canvas;
           var r=await w.recognize(src);
-          addResult(label,tidy(r.data.text,dropBlank),thumb(canvas));
+          addResult(label,tidy(r.data.text,dropBlank,digits),thumb(canvas));
           doneCount++; currentPageProg=0; updatePageBar();
         });
       }
