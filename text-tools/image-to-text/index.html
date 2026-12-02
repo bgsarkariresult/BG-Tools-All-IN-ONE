@@ -243,7 +243,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     return out;
   }
   function looksEmptyOrWeak(text){
-    var value=(text||"").replace(/[\\s\\p{P}\\p{S}]/gu,"");
+    var value=(text||"").replace(/[\s\p{P}\p{S}]/gu,"");
     return value.length<18;
   }
   function thumb(c){
