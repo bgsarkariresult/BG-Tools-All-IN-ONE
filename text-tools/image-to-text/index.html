@@ -315,7 +315,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     var btn=$("docxAll");btn.disabled=true;btn.textContent="DOCX ban raha hai…";
     try{
       var lib=await import("https://esm.sh/docx@9.5.1");
-      var paragraphs=allText().split("\\n").map(function(line){
+      var paragraphs=allText().split("\n").map(function(line){
         return new lib.Paragraph({children:[new lib.TextRun({text:line,font:"Nirmala UI"})]});
       });
       var doc=new lib.Document({sections:[{children:paragraphs}]});
