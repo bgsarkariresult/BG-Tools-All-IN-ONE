@@ -1,0 +1,324 @@
+---
+layout: default
+title: Image se Text (OCR)
+category: Text Tools
+description: "Image, scanned page, TIF ya PDF se Hindi + English text nikalo (OCR). Free, browser mein hi, koi upload nahi."
+keywords: image to text, ocr hindi, tif to text, scanned page text extractor, photo se text nikalo
+---
+<style>
+.ocrx{--ln:#e2e6f0;--soft:#eef1ff;--okc:#12805c;--errc:#c0392b}
+.ocrx .card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:16px}
+.ocrx .drop{border:2px dashed var(--brand);background:var(--soft);border-radius:14px;padding:30px 16px;text-align:center;cursor:pointer;transition:.15s}
+.ocrx .drop.over{background:var(--brand);color:#fff}
+.ocrx .drop b{display:block;font-size:18px;margin-bottom:4px}
+.ocrx .drop span{font-size:14px;color:var(--muted)}
+.ocrx .drop.over span{color:#e6eaff}
+.ocrx .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.ocrx label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.ocrx select{padding:10px;border-radius:10px;border:1px solid var(--ln);background:#fff;color:var(--ink);font:inherit}
+.ocrx .chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin-top:2px}
+.ocrx .chk input{width:18px;height:18px;accent-color:var(--brand)}
+.ocrx button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--brand);color:#fff;font-weight:600}
+.ocrx button:hover{background:var(--brand-dark)}
+.ocrx button.ghost{background:var(--soft);color:var(--brand)}
+.ocrx button.ghost:hover{background:var(--ln)}
+.ocrx button:disabled{opacity:.5;cursor:not-allowed}
+.ocrx .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ocrx .grow{flex:1}
+.ocrx .files{list-style:none;margin:0;padding:0}
+.ocrx .files li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.ocrx .files li:last-child{border:0}
+.ocrx .files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocrx .files .x{background:none;color:var(--errc);padding:2px 8px;font-size:18px}
+.ocrx .files .x:hover{background:none}
+.ocrx .bar{height:8px;background:var(--ln);border-radius:99px;overflow:hidden}
+.ocrx .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.ocrx .status{font-size:14px;color:var(--muted);margin:8px 0 6px}
+.ocrx .res{border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin-bottom:12px;background:#fff}
+.ocrx .res header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--soft);font-size:14px;font-weight:600}
+.ocrx .res header img{height:40px;width:30px;object-fit:cover;border-radius:4px;border:1px solid var(--ln)}
+.ocrx .res header .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ocrx .res header button{padding:5px 10px;font-size:13px}
+.ocrx textarea{display:block;width:100%;min-height:200px;border:0;padding:12px;font:15px/1.6 "Noto Sans Devanagari",system-ui,sans-serif;background:#fff;color:var(--ink);resize:vertical}
+.ocrx textarea:focus{outline:2px solid var(--brand);outline-offset:-2px}
+.ocrx .note{font-size:13px;color:var(--muted)}
+.ocrx .hide{display:none}
+.ocrx #msg{color:var(--errc);font-size:14px;margin-top:8px}
+</style>
+<div class="tool-card ocrx" style="max-width:900px;">
+  <h1>🔤 Image / Scan / PDF se Text Nikalo (OCR)</h1>
+  <p class="desc">Hindi + English dono. Photo, scanned page, <b>TIF</b>, JPG, PNG, WebP ya PDF — sab chalega. Sab kuch aapke browser mein hota hai, file kahin upload nahi hoti.</p>
+
+  <div class="card">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Files chuno">
+      <b>📂 Files yahan drop karo ya click karke chuno</b>
+      <span>Ek saath kai files / pages chun sakte ho (TIF, JPG, PNG, WebP, BMP, PDF)</span>
+    </div>
+    <input type="file" id="pick" class="hide" multiple accept=".tif,.tiff,.jpg,.jpeg,.png,.webp,.bmp,.gif,.pdf,image/*,application/pdf">
+    <ul class="files" id="files"></ul>
+
+    <div class="opts">
+      <label class="f">Bhasha (Language)
+        <select id="lang">
+          <option value="hin+eng" selected>Hindi + English (mixed pages)</option>
+          <option value="eng">Sirf English</option>
+          <option value="hin">Sirf Hindi</option>
+        </select>
+      </label>
+      <label class="f">Page layout
+        <select id="psm">
+          <option value="3" selected>Auto (zyada tar pages)</option>
+          <option value="6">Ek hi block (simple text)</option>
+          <option value="4">Single column</option>
+          <option value="11">Bikhra hua text (sparse)</option>
+        </select>
+      </label>
+      <div>
+        <label class="chk"><input type="checkbox" id="clean" checked> Image saaf karo (grayscale + contrast)</label>
+        <label class="chk"><input type="checkbox" id="lines"> Khali lines hata do</label>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <button id="go" disabled>▶ Text Nikalo</button>
+      <button id="stop" class="ghost hide">⏹ Roko</button>
+      <button id="clear" class="ghost">🗑 Sab hatao</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card hide" id="progCard">
+    <div class="status" id="status">Taiyaar…</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="note" style="margin-top:6px">Pehli baar Hindi language data download hota hai (kuch MB), phir browser yaad rakhta hai.</div>
+  </div>
+
+  <div class="hide" id="outWrap">
+    <div class="card row">
+      <b class="grow">📄 Nikala hua text</b>
+      <button id="copyAll">📋 Sab copy karo</button>
+      <button id="dlAll" class="ghost">⬇ .txt download</button>
+    </div>
+    <div id="out"></div>
+  </div>
+
+  <p class="note">Tip: Text saaf na aaye to original scan ka resolution zyada rakho (200–300 DPI) aur "Image saaf karo" on rakho. Math/chemistry formulas aur table ka text 100% sahi nahi aata, copy karne ke baad check zaroor karo.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){return document.getElementById(id)};
+  var queue = [];            // File objects
+  var results = [];          // {label, text}
+  var running = false, stopFlag = false;
+  var worker = null, workerLang = null, workerPsm = null, currentPageProg = 0;
+
+  var drop=$("drop"), pick=$("pick");
+  drop.addEventListener("click",function(){pick.click()});
+  drop.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick.click()}});
+  ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")})});
+  drop.addEventListener("drop",function(e){addFiles(e.dataTransfer.files)});
+  pick.addEventListener("change",function(){addFiles(pick.files);pick.value=""});
+  document.addEventListener("paste",function(e){
+    var items=(e.clipboardData&&e.clipboardData.files)||[]; if(items.length) addFiles(items);
+  });
+
+  function isOk(f){return /\.(tiff?|jpe?g|png|webp|bmp|gif|pdf)$/i.test(f.name)||/^image\//.test(f.type)||f.type==="application/pdf"}
+  function addFiles(list){
+    var bad=0;
+    Array.prototype.forEach.call(list,function(f){ if(isOk(f)) queue.push(f); else bad++; });
+    $("msg").textContent = bad? bad+" file support nahi hui (sirf image / TIF / PDF chalega).":"";
+    renderQueue();
+  }
+  function renderQueue(){
+    var ul=$("files"); ul.textContent="";
+    queue.forEach(function(f,i){
+      var li=document.createElement("li");
+      var nm=document.createElement("span"); nm.className="nm"; nm.textContent=f.name;
+      var sz=document.createElement("span"); sz.className="note"; sz.textContent=(f.size/1024).toFixed(0)+" KB";
+      var x=document.createElement("button"); x.className="x"; x.textContent="✕"; x.title="Hatao";
+      x.addEventListener("click",function(){ if(running) return; queue.splice(i,1); renderQueue(); });
+      li.appendChild(nm); li.appendChild(sz); li.appendChild(x); ul.appendChild(li);
+    });
+    $("go").disabled = !queue.length || running;
+  }
+  $("clear").addEventListener("click",function(){
+    if(running) return;
+    queue=[]; results=[]; $("out").textContent=""; $("outWrap").classList.add("hide"); $("progCard").classList.add("hide"); $("msg").textContent=""; renderQueue();
+  });
+  $("stop").addEventListener("click",function(){ stopFlag=true; setStatus("Ruk raha hai… (current page poora hone ke baad)"); });
+
+  function setStatus(t){ $("status").textContent=t; }
+  function setBar(p){ $("barFill").style.width=Math.max(0,Math.min(100,p*100))+"%"; }
+
+  // ---------- file -> canvases ----------
+  function whiteCanvas(w,h){
+    var c=document.createElement("canvas"); c.width=w; c.height=h;
+    var g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,w,h); return c;
+  }
+  function readBuf(file){
+    return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsArrayBuffer(file)});
+  }
+  // each loader calls onPage(canvas,label) sequentially and awaits it
+  async function loadTiff(file,onPage){
+    if(!window.UTIF) throw new Error("TIF library load nahi hui (internet check karo).");
+    var buf=await readBuf(file);
+    var ifds=UTIF.decode(buf);
+    for(var i=0;i<ifds.length;i++){
+      UTIF.decodeImage(buf,ifds[i]);
+      var rgba=UTIF.toRGBA8(ifds[i]);
+      var w=ifds[i].width,h=ifds[i].height;
+      var tmp=document.createElement("canvas"); tmp.width=w; tmp.height=h;
+      tmp.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer,rgba.byteOffset,rgba.length),w,h),0,0);
+      var c=whiteCanvas(w,h); c.getContext("2d").drawImage(tmp,0,0);  // transparent -> white
+      await onPage(c, ifds.length>1? file.name+" (page "+(i+1)+"/"+ifds.length+")":file.name);
+    }
+  }
+  async function loadImage(file,onPage){
+    var url=URL.createObjectURL(file);
+    try{
+      var img=await new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error("Image khul nahi paayi: "+file.name))};im.src=url});
+      var c=whiteCanvas(img.naturalWidth,img.naturalHeight); c.getContext("2d").drawImage(img,0,0);
+      await onPage(c,file.name);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function loadPdf(file,onPage){
+    if(!window.pdfjsLib) throw new Error("PDF library load nahi hui (internet check karo).");
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var pdf=await pdfjsLib.getDocument({data:await readBuf(file)}).promise;
+    for(var p=1;p<=pdf.numPages;p++){
+      var page=await pdf.getPage(p);
+      var vp=page.getViewport({scale:2.5});
+      var c=whiteCanvas(Math.ceil(vp.width),Math.ceil(vp.height));
+      await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+      await onPage(c,file.name+" (page "+p+"/"+pdf.numPages+")");
+    }
+  }
+  function loaderFor(f){
+    if(/\.pdf$/i.test(f.name)||f.type==="application/pdf") return loadPdf;
+    if(/\.tiff?$/i.test(f.name)||/tiff/.test(f.type)) return loadTiff;
+    return loadImage;
+  }
+
+  // ---------- preprocessing ----------
+  function preprocess(c){
+    // upscale small scans, grayscale, stretch contrast
+    var scale = c.width<1600 ? Math.min(2, 1800/c.width) : 1;
+    var w=Math.round(c.width*scale), h=Math.round(c.height*scale);
+    var o=whiteCanvas(w,h), g=o.getContext("2d");
+    g.imageSmoothingQuality="high"; g.drawImage(c,0,0,w,h);
+    var d=g.getImageData(0,0,w,h), px=d.data, hist=new Uint32Array(256), i, v;
+    for(i=0;i<px.length;i+=4){ v=(px[i]*0.299+px[i+1]*0.587+px[i+2]*0.114)|0; px[i]=px[i+1]=px[i+2]=v; hist[v]++; }
+    var total=w*h, lo=0, hi=255, acc=0;
+    for(i=0;i<256;i++){acc+=hist[i]; if(acc>total*0.01){lo=i;break}}
+    acc=0; for(i=255;i>=0;i--){acc+=hist[i]; if(acc>total*0.01){hi=i;break}}
+    if(hi-lo<30){lo=0;hi=255}
+    var k=255/(hi-lo);
+    for(i=0;i<px.length;i+=4){ v=(px[i]-lo)*k; v=v<0?0:v>255?255:v; px[i]=px[i+1]=px[i+2]=v; }
+    g.putImageData(d,0,0); return o;
+  }
+  function thumb(c){
+    var t=document.createElement("canvas"); t.width=30; t.height=Math.max(1,Math.round(30*c.height/c.width)); if(t.height>40)t.height=40;
+    t.getContext("2d").drawImage(c,0,0,t.width,Math.round(30*c.height/c.width));
+    return t.toDataURL("image/jpeg",.6);
+  }
+
+  // ---------- OCR ----------
+  async function getWorker(lang,psm){
+    if(worker && workerLang===lang){
+      if(workerPsm!==psm){ await worker.setParameters({tessedit_pageseg_mode:psm}); workerPsm=psm; }
+      return worker;
+    }
+    if(worker){ try{await worker.terminate()}catch(e){} worker=null; }
+    if(!window.Tesseract) throw new Error("OCR library load nahi hui. Internet check karo aur page refresh karo.");
+    setStatus("OCR engine + "+lang.replace("+"," & ")+" language data load ho raha hai…");
+    worker=await Tesseract.createWorker(lang,1,{
+      logger:function(m){
+        if(m.status==="recognizing text"){ currentPageProg=m.progress; updatePageBar(); }
+        else if(/loading|initializ/.test(m.status||"")){ setBar(m.progress*0.1); }
+      }
+    });
+    await worker.setParameters({tessedit_pageseg_mode:psm, preserve_interword_spaces:"1"});
+    workerLang=lang; workerPsm=psm;
+    return worker;
+  }
+  var doneCount=0, estTotal=0;
+  function updatePageBar(){ setBar(estTotal? (doneCount+currentPageProg)/estTotal : currentPageProg); }
+
+  function tidy(text,dropBlank){
+    text=text.replace(/\r/g,"").replace(/[ \t]+\n/g,"\n");
+    text = dropBlank ? text.split("\n").filter(function(l){return l.trim()}).join("\n") : text.replace(/\n{3,}/g,"\n\n");
+    return text.trim();
+  }
+
+  function addResult(label,text,thumbUrl){
+    results.push({label:label,text:text});
+    $("outWrap").classList.remove("hide");
+    var box=document.createElement("div"); box.className="res";
+    var hd=document.createElement("header");
+    var im=document.createElement("img"); im.src=thumbUrl; im.alt="";
+    var t=document.createElement("span"); t.className="t"; t.textContent=label;
+    var cp=document.createElement("button"); cp.className="ghost"; cp.textContent="Copy";
+    var ta=document.createElement("textarea"); ta.value=text; ta.spellcheck=false;
+    var idx=results.length-1;
+    ta.addEventListener("input",function(){results[idx].text=ta.value});
+    cp.addEventListener("click",function(){copyText(ta.value,cp,"Copy")});
+    hd.appendChild(im); hd.appendChild(t); hd.appendChild(cp);
+    box.appendChild(hd); box.appendChild(ta); $("out").appendChild(box);
+  }
+
+  function copyText(txt,btn,orig){
+    function ok(){ btn.textContent="✓ Copy ho gaya"; setTimeout(function(){btn.textContent=orig},1500); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,fallback); } else fallback();
+    function fallback(){ var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok()}catch(e){} ta.remove(); }
+  }
+  function allText(){
+    return results.map(function(r){ return "===== "+r.label+" =====\n"+r.text; }).join("\n\n");
+  }
+  $("copyAll").addEventListener("click",function(){ copyText(allText(),$("copyAll"),"📋 Sab copy karo"); });
+  $("dlAll").addEventListener("click",function(){
+    var blob=new Blob(["﻿"+allText()],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="extracted-text.txt"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  });
+
+  $("go").addEventListener("click",async function(){
+    if(running||!queue.length) return;
+    running=true; stopFlag=false; $("msg").textContent="";
+    $("go").disabled=true; $("stop").classList.remove("hide"); $("progCard").classList.remove("hide");
+    results=[]; $("out").textContent=""; doneCount=0; estTotal=queue.length; currentPageProg=0; setBar(0);
+    var lang=$("lang").value, psm=$("psm").value, clean=$("clean").checked, dropBlank=$("lines").checked;
+    try{
+      var w=await getWorker(lang,psm);
+      var pageNo=0;
+      for(var fi=0; fi<queue.length && !stopFlag; fi++){
+        var f=queue[fi];
+        await loaderFor(f)(f,async function(canvas,label){
+          if(stopFlag) return;
+          pageNo++;
+          if(pageNo>estTotal) estTotal=pageNo;  // multi-page files grow the estimate
+          setStatus("Page "+pageNo+" padh raha hai: "+label);
+          currentPageProg=0; updatePageBar();
+          var src=clean?preprocess(canvas):canvas;
+          var r=await w.recognize(src);
+          addResult(label,tidy(r.data.text,dropBlank),thumb(canvas));
+          doneCount++; currentPageProg=0; updatePageBar();
+        });
+      }
+      setBar(1);
+      setStatus(stopFlag? "Roka gaya. "+results.length+" page ka text taiyaar hai." : "✅ Ho gaya! "+results.length+" page ka text taiyaar hai.");
+    }catch(err){
+      console.error(err);
+      $("msg").textContent="Error: "+(err&&err.message?err.message:err);
+      setStatus("Kuch gadbad hui.");
+    }finally{
+      running=false; $("stop").classList.add("hide"); renderQueue();
+    }
+  });
+})();
+</script>
