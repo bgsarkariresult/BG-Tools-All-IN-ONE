@@ -386,7 +386,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
           currentPageProg=0; updatePageBar();
           // Always upscale small scans. Apply stronger contrast processing only when requested.
           var src=clean?preprocess(canvas):upscaleForOcr(canvas);
-          var gutter=findColumnGutter(canvas), recognizedText="";
+          var gutter=findColumnGutter(src), recognizedText="";
           if(gutter && !stopFlag){
             // Read the left and right columns independently so Tesseract does not
             // interleave question numbers, options and answer explanations.
