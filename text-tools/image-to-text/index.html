@@ -105,6 +105,8 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
       <b class="grow">📄 Nikala hua text</b>
       <button id="copyAll">📋 Sab copy karo</button>
       <button id="dlAll" class="ghost">⬇ .txt download</button>
+      <button id="docxAll" class="ghost">⬇ .docx download</button>
+      <button id="pdfAll" class="ghost">⬇ PDF बनाएं</button>
     </div>
     <div id="out"></div>
   </div>
@@ -302,6 +304,31 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     var blob=new Blob(["﻿"+allText()],{type:"text/plain;charset=utf-8"});
     var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="extracted-text.txt"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  });
+
+  function downloadBlob(blob,name){
+    var url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  }
+  $("docxAll").addEventListener("click",async function(){
+    var btn=$("docxAll");btn.disabled=true;btn.textContent="DOCX ban raha hai…";
+    try{
+      var lib=await import("https://esm.sh/docx@9.5.1");
+      var paragraphs=allText().split("\n").map(function(line){
+        return new lib.Paragraph({children:[new lib.TextRun({text:line,font:"Nirmala UI"})]});
+      });
+      var doc=new lib.Document({sections:[{children:paragraphs}]});
+      downloadBlob(await lib.Packer.toBlob(doc),"image-ocr-text.docx");
+    }catch(e){$("msg").textContent="DOCX export error: "+(e.message||e);}
+    finally{btn.disabled=false;btn.textContent="⬇ .docx download";}
+  });
+  $("pdfAll").addEventListener("click",function(){
+    var popup=window.open("","_blank");
+    if(!popup){$("msg").textContent="PDF बनाने के लिए browser में pop-up allow करें।";return;}
+    var safe=allText().replace(/[&<>]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[ch];});
+    popup.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>OCR Text</title><style>@page{size:A4;margin:18mm}body{font-family:"Nirmala UI","Mangal","Noto Sans Devanagari",sans-serif;line-height:1.65}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}</style></head><body><h2>Image OCR Text</h2><pre>'+safe+'</pre><script>window.onload=()=>window.print()<\\/script></body></html>');
+    popup.document.close();
   });
 
   $("go").addEventListener("click",async function(){
