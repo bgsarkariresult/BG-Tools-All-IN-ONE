@@ -1,0 +1,190 @@
+---
+layout: default
+title: BG Hindi OCR Pro
+category: PDF Tools
+description: Free Hindi and English OCR for scanned PDFs and images using PaddleOCR ONNX in your browser. Edit and export recognized text.
+keywords: Hindi OCR, Devanagari OCR, PDF OCR, PaddleOCR, scanned PDF to text, searchable text
+---
+<style>
+.bgocr{max-width:1180px;margin:0 auto;color:var(--text-color,inherit)}
+.bgocr *{box-sizing:border-box}.bgocr .panel{border:1px solid var(--border-color,#d8dce3);border-radius:14px;padding:16px;margin:14px 0;background:var(--card-bg,transparent)}
+.bgocr .muted{color:var(--text-muted,#667085);font-size:13px}.bgocr button,.bgocr select,.bgocr input{font:inherit}
+.bgocr button{border:1px solid var(--border-color,#ccd2dc);border-radius:9px;padding:9px 13px;cursor:pointer;background:var(--button-bg,#f4f6f8);color:inherit}
+.bgocr button.primary{background:#176b50;color:white;border-color:#176b50}.bgocr button:disabled{opacity:.45;cursor:not-allowed}
+.bgocr input[type=file]{max-width:100%}.bgocr input[type=number],.bgocr select{padding:8px;border:1px solid var(--border-color,#ccd2dc);border-radius:8px;background:var(--input-bg,transparent);color:inherit}
+.bgocr .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.bgocr .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bgocr .preview{width:100%;max-height:680px;object-fit:contain;background:#e9edf2;border-radius:8px;display:block;touch-action:pan-y}
+.bgocr textarea{width:100%;min-height:440px;resize:vertical;padding:13px;border:1px solid var(--border-color,#ccd2dc);border-radius:9px;line-height:1.8;font:16px/1.8 "Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif;background:var(--input-bg,transparent);color:inherit}
+.bgocr .progress{height:9px;background:#e6e9ee;border-radius:9px;overflow:hidden}.bgocr .progress>div{height:100%;width:0;background:#15966b;transition:width .2s}
+.bgocr label{font-size:14px}.bgocr .stat{font-size:13px;padding:8px 10px;background:var(--button-bg,#f4f6f8);border-radius:8px}
+@media(max-width:760px){.bgocr .grid{grid-template-columns:1fr}.bgocr .panel{padding:12px}.bgocr textarea{min-height:330px}}
+</style>
+<div class="bgocr">
+ <h1>📄 BG Hindi OCR Pro</h1>
+ <p>Scanned PDF या image से Hindi + English text निकालें। Page/area चुनें, OCR करें, text सुधारें और export करें। OCR आपके browser में चलता है; आपकी file किसी OCR server पर upload नहीं होती।</p>
+ <div class="panel">
+  <h2 style="margin-top:0;font-size:1.15rem">1. PDF या Image अपलोड करें</h2>
+  <input id="bgFile" type="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp,image/tiff">
+  <p class="muted" id="fileInfo">PDF, JPG, PNG और WebP समर्थित। बड़े PDF को पेज के हिस्सों में OCR करें।</p>
+  <div class="toolbar" style="margin-top:10px">
+   <button class="primary" id="loadBtn">File खोलें</button>
+   <button id="initBtn">OCR Engine तैयार करें</button>
+   <span class="stat" id="engineState">Engine लोड नहीं हुआ</span>
+  </div>
+ </div>
+ <div class="panel">
+  <h2 style="margin-top:0;font-size:1.15rem">2. Page और image तैयार करें</h2>
+  <div class="toolbar">
+   <button id="prevBtn" disabled>← पिछला</button>
+   <label>Page <input id="pageNo" type="number" min="1" value="1" style="width:76px" disabled></label>
+   <span id="pageTotal" class="muted">/ 0</span>
+   <button id="nextBtn" disabled>अगला →</button>
+   <label><input id="selectArea" type="checkbox"> केवल चुना हुआ Area OCR</label>
+  </div>
+  <p class="muted">Area OCR चालू करके नीचे पेज पर mouse/touch से बॉक्स खींचें। कोई बॉक्स नहीं चुना तो पूरा पेज OCR होगा।</p>
+  <div class="grid">
+   <div>
+    <div class="toolbar" style="margin:8px 0">
+     <label>Rotate <select id="rotate"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+     <label>Brightness <input id="bright" type="range" min="60" max="160" value="100"></label>
+     <label>Contrast <input id="contrast" type="range" min="60" max="180" value="100"></label>
+    </div>
+    <canvas id="source" class="preview"></canvas>
+    <p class="muted" id="selectionInfo">Source preview</p>
+   </div>
+   <div>
+    <h3 style="font-size:1rem;margin:8px 0">OCR Settings</h3>
+    <p><label>Recognition quality<br><select id="quality"><option value="960">Fast (960px)</option><option value="1280" selected>High (1280px)</option><option value="1600">Best (1600px – slower)</option></select></label></p>
+    <p><label>Page layout<br><select id="layout"><option value="single">Single column / Normal</option><option value="two">Two columns (left → right)</option></select></label></p>
+    <p><label>Text reading order<br><select id="strategy"><option value="per-line">Balanced (recommended)</option><option value="per-box">Detailed blocks</option><option value="cross-line">Fast / dense pages</option></select></label></p>
+    <p class="muted">Hindi Devanagari recognition के लिए PaddleOCR model browser में पहली बार download होगा। यह model download भारी हो सकता है; अगली बार browser cache से load होगा।</p>
+    <button class="primary" id="ocrBtn" disabled>▶ इस Page का OCR करें</button>
+    <button id="allBtn" disabled>सभी Pages OCR</button>
+   </div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="toolbar" style="justify-content:space-between">
+   <h2 style="margin:0;font-size:1.15rem">3. Original और Recognized Text</h2>
+   <span id="charCount" class="stat">0 अक्षर</span>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <div><b>Source page</b><p class="muted">ऊपर original page preview देखें।</p><div id="sourceMeta" class="stat">कोई page नहीं खुला</div></div>
+   <div><b>Editable OCR Result</b><p class="muted">गलत शब्द, संख्या और प्रश्न विकल्प यहीं सुधारें।</p><textarea id="resultText" spellcheck="false" placeholder="OCR पूरा होने पर टेक्स्ट यहाँ दिखेगा..."></textarea></div>
+  </div>
+  <div class="toolbar" style="margin-top:12px">
+   <button id="copyBtn" disabled>Copy Text</button><button id="txtBtn" disabled>Download TXT</button><button id="docxBtn" disabled>Download DOCX</button><button id="htmlBtn" disabled>Download HTML</button><button id="pdfBtn" disabled>Print / Save as PDF</button><button id="clearBtn">Clear Result</button>
+  </div>
+ </div>
+ <div class="panel">
+  <b id="status" role="status" aria-live="polite">पहले PDF या image खोलें।</b>
+  <p class="muted" id="detailStatus">पहली बार model और OCR library डाउनलोड होने में समय लग सकता है।</p>
+  <div class="progress"><div id="progressBar"></div></div>
+ </div>
+ <details class="panel">
+  <summary><b>Accuracy और privacy जानकारी</b></summary>
+  <ul class="muted">
+   <li>यह browser में ONNX/PaddleOCR recognition करता है; कोई Gemini/Groq या paid OCR API नहीं।</li>
+   <li>Hindi OCR model Devanagari text के लिए है। Mixed Hindi-English documents में Roman English शब्दों को मूल से जाँचें।</li>
+   <li>Two-column mode दोनों हिस्सों को अलग पढ़ता है; जटिल tables की संरचना पूरी तरह सुरक्षित नहीं रहती।</li>
+   <li>OCR 100% सही होने की गारंटी नहीं देता। प्रश्न संख्या, विकल्प, मात्रा, गणित और technical terms की proofreading करें।</li>
+   <li>PDF/Image आपके browser से बाहर नहीं भेजी जाती। OCR model files third-party CDN/Hugging Face से download होती हैं।</li>
+   <li>PDF export browser print से text-based PDF बनाता है; यह original scan पर invisible searchable text layer वाला exact-layout PDF नहीं है।</li>
+  </ul>
+ </details>
+ <p class="muted">BG Hindi OCR Pro • Open-source PaddleOCR/ONNX browser runtime. Original i2OCR का private code या backend इस्तेमाल नहीं किया गया है।</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
+<script type="module">
+import { PaddleOcrService, V6_MEDIUM_MODEL } from "https://esm.sh/ppu-paddle-ocr@latest/web?bundle";
+const $=id=>document.getElementById(id);
+let file=null,pdf=null,image=null,pageCount=0,currentPage=1,engine=null,engineReady=false,renderedCanvas=null,selection=null,dragStart=null,allText=[],baseName='bg-ocr',busy=false;
+const say=(s,p,detail='')=>{$('status').textContent=s;if(p!==undefined)$('progressBar').style.width=Math.max(0,Math.min(100,p))+'%';if(detail)$('detailStatus').textContent=detail;};
+const setBusy=v=>{busy=v;$('ocrBtn').disabled=v||!engineReady||!file;$('allBtn').disabled=v||!engineReady||!file;$('loadBtn').disabled=v;$('initBtn').disabled=v||engineReady;};
+const setText=s=>{$('resultText').value=s;$('charCount').textContent=s.length.toLocaleString('en-IN')+' अक्षर';const ok=!!s.trim();['copyBtn','txtBtn','docxBtn','htmlBtn','pdfBtn'].forEach(id=>$(id).disabled=!ok);};
+$('resultText').addEventListener('input',()=>{$('charCount').textContent=$('resultText').value.length.toLocaleString('en-IN')+' अक्षर';const ok=!!$('resultText').value.trim();['copyBtn','txtBtn','docxBtn','htmlBtn','pdfBtn'].forEach(id=>$(id).disabled=!ok);});
+function setPageControls(){ $('pageNo').value=currentPage;$('pageNo').max=pageCount;$('pageTotal').textContent='/ '+pageCount;$('pageNo').disabled=!file;$('prevBtn').disabled=currentPage<=1;$('nextBtn').disabled=currentPage>=pageCount;$('ocrBtn').disabled=!engineReady||!file||busy;$('allBtn').disabled=!engineReady||!file||busy;}
+async function loadFile(){
+ file=$('bgFile').files[0];if(!file){say('पहले PDF या image चुनें।');return;}
+ baseName=file.name.replace(/\.[^.]+$/,'')||'bg-ocr';$('fileInfo').textContent=file.name+' • '+(file.size/1048576).toFixed(2)+' MB';
+ pdf=null;image=null;allText=[];setText('');
+ try{
+  say('File खुल रही है…',3);
+  if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;pageCount=pdf.numPages;}
+  else{image=new Image();image.src=URL.createObjectURL(file);await image.decode();pageCount=1;}
+  currentPage=1;setPageControls();await renderPage();say('File तैयार है। अब OCR Engine तैयार करें।',10);
+ }catch(e){say('File open नहीं हुई: '+e.message);}
+}
+async function renderPage(){
+ const c=$('source'),ctx=c.getContext('2d');selection=null;
+ if(pdf){const pg=await pdf.getPage(currentPage),vp=pg.getViewport({scale:1.5});c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;}
+ else if(image){const max=2000,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));c.width=Math.round(image.naturalWidth*scale);c.height=Math.round(image.naturalHeight*scale);ctx.drawImage(image,0,0,c.width,c.height);}
+ renderedCanvas=document.createElement('canvas');renderedCanvas.width=c.width;renderedCanvas.height=c.height;renderedCanvas.getContext('2d').drawImage(c,0,0);
+ $('sourceMeta').textContent='Page '+currentPage+' / '+pageCount+' • '+c.width+' × '+c.height+' px';$('selectionInfo').textContent='Source preview • area selection '+($('selectArea').checked?'ON':'OFF');setPageControls();
+}
+async function initEngine(){
+ if(engineReady)return;
+ try{say('PaddleOCR Hindi-capable model download और initialize हो रहा है…',5,'पहली बार model लगभग कई दस MB हो सकता है। Tab खुला रखें।');$('engineState').textContent='Loading model…';$('initBtn').disabled=true;
+ engine=new PaddleOcrService({model:V6_MEDIUM_MODEL,recognition:{strategy:'per-line',minimumConfidence:0.25,mainThreadYieldMs:24},detection:{maxSideLength:1600},processing:{engine:'canvas-native'}});
+ await engine.initialize();engineReady=true;$('engineState').textContent='PaddleOCR Ready ✓';$('initBtn').textContent='Engine Ready';$('ocrBtn').disabled=!file;$('allBtn').disabled=!file;say('OCR Engine तैयार है। PDF का OCR शुरू कर सकते हैं।',100);
+ }catch(e){$('engineState').textContent='Load failed';$('initBtn').disabled=false;say('OCR Engine load नहीं हुआ: '+(e.message||e),'0','Internet connection जाँचें और फिर Engine तैयार करें।');}
+}
+function makePreparedCanvas(){
+ const src=renderedCanvas,rot=Number($('rotate').value),swap=rot===90||rot===270;
+ const w=swap?src.height:src.width,h=swap?src.width:src.height;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ x.save();x.translate(w/2,h/2);x.rotate(rot*Math.PI/180);x.filter='brightness('+$('bright').value+'%) contrast('+$('contrast').value+'%)';
+ x.drawImage(src,-src.width/2,-src.height/2);x.restore();
+ return c;
+}
+function cropCanvas(source,rect){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(rect.w));c.height=Math.max(1,Math.round(rect.h));c.getContext('2d').drawImage(source,rect.x,rect.y,rect.w,rect.h,0,0,c.width,c.height);return c;}
+async function recognizeCanvas(canvas){
+ const max=Number($('quality').value),scale=Math.min(1,max/Math.max(canvas.width,canvas.height));
+ let input=canvas;
+ if(scale<1){input=document.createElement('canvas');input.width=Math.round(canvas.width*scale);input.height=Math.round(canvas.height*scale);input.getContext('2d').drawImage(canvas,0,0,input.width,input.height);}
+ const strategy=$('strategy').value;const res=await engine.recognize(input,{strategy,minimumConfidence:0.25});
+ return (res.text||'').trim();
+}
+async function runPage(){
+ if(!engineReady){await initEngine();if(!engineReady)return;}
+ const prep=makePreparedCanvas();let text='';
+ if($('selectArea').checked&&selection){
+  const sx=prep.width/($('source').width),sy=prep.height/($('source').height);
+  text=await recognizeCanvas(cropCanvas(prep,{x:selection.x*sx,y:selection.y*sy,w:selection.w*sx,h:selection.h*sy}));
+ }else if($('layout').value==='two'){
+  const half=Math.floor(prep.width/2);
+  const left=await recognizeCanvas(cropCanvas(prep,{x:0,y:0,w:half,h:prep.height}));
+  say('Left column complete; right column OCR…',65);
+  const right=await recognizeCanvas(cropCanvas(prep,{x:half,y:0,w:prep.width-half,h:prep.height}));
+  text='[LEFT COLUMN]\n'+left+'\n\n[RIGHT COLUMN]\n'+right;
+ }else text=await recognizeCanvas(prep);
+ return text;
+}
+async function runAll(){
+ if(!engineReady){await initEngine();if(!engineReady)return;}
+ setBusy(true);const start=Number($('pageNo').value)||1;const end=pageCount;const results=[];
+ try{
+  for(let p=start;p<=end;p++){currentPage=p;await renderPage();say('OCR चल रहा है: Page '+p+'/'+end,Math.round((p-start)/(end-start+1)*100));const t=await runPage();results.push('--- Page '+p+' ---\n'+t);setText(results.join('\n\n'));say('Page '+p+'/'+end+' complete',Math.round((p-start+1)/(end-start+1)*100));}
+  say('OCR पूरा हुआ। टेक्स्ट सुधारें और डाउनलोड करें।',100);
+ }catch(e){say('OCR में समस्या: '+(e.message||e));}
+ finally{setBusy(false);setPageControls();}
+}
+$('loadBtn').onclick=loadFile;$('initBtn').onclick=initEngine;$('ocrBtn').onclick=async()=>{if(busy)return;setBusy(true);try{const t=await runPage();const prefix='--- Page '+currentPage+' ---\n';const old=allText.filter(x=>!x.startsWith('--- Page '+currentPage+' ---'));old.push(prefix+t);allText=old;setText(allText.join('\n\n'));say('Page '+currentPage+' OCR पूरा।',100);}catch(e){say('OCR error: '+e.message);}finally{setBusy(false);setPageControls();}};
+$('allBtn').onclick=runAll;
+$('prevBtn').onclick=async()=>{if(currentPage>1){currentPage--;await renderPage();}};$('nextBtn').onclick=async()=>{if(currentPage<pageCount){currentPage++;await renderPage();}};
+$('pageNo').onchange=async()=>{currentPage=Math.max(1,Math.min(pageCount,Number($('pageNo').value)||1));await renderPage();};
+$('selectArea').onchange=()=>{$('selectionInfo').textContent='Area selection '+($('selectArea').checked?'ON':'OFF');};
+$('source').addEventListener('pointerdown',e=>{if(!$('selectArea').checked)return;const r=$('source').getBoundingClientRect(),sx=$('source').width/r.width,sy=$('source').height/r.height;dragStart={x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};$('source').setPointerCapture(e.pointerId);});
+$('source').addEventListener('pointerup',e=>{if(!dragStart)return;const r=$('source').getBoundingClientRect(),sx=$('source').width/r.width,sy=$('source').height/r.height,x=(e.clientX-r.left)*sx,y=(e.clientY-r.top)*sy;selection={x:Math.max(0,Math.min(dragStart.x,x)),y:Math.max(0,Math.min(dragStart.y,y)),w:Math.abs(x-dragStart.x),h:Math.abs(y-dragStart.y)};dragStart=null;const c=$('source'),ctx=c.getContext('2d');ctx.drawImage(renderedCanvas,0,0);ctx.strokeStyle='#e11d48';ctx.lineWidth=Math.max(3,c.width/500);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);$('selectionInfo').textContent='Selected area: '+Math.round(selection.w)+' × '+Math.round(selection.h)+' px';});
+$('copyBtn').onclick=async()=>{await navigator.clipboard.writeText($('resultText').value);say('Text copy हो गया।');};
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+$('txtBtn').onclick=()=>download(new Blob(['\ufeff'+$('resultText').value],{type:'text/plain;charset=utf-8'}),baseName+'-ocr.txt');
+$('htmlBtn').onclick=()=>{const escaped=$('resultText').value.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));download(new Blob(['<!doctype html><meta charset="utf-8"><title>OCR</title><pre style="white-space:pre-wrap;font:16px/1.7 sans-serif">'+escaped+'</pre>'],{type:'text/html;charset=utf-8'}),baseName+'-ocr.html');};
+$('docxBtn').onclick=async()=>{try{const {Document,Packer,Paragraph,TextRun}=await import('https://esm.sh/docx@9.5.1');const paras=$('resultText').value.split('\n').map(line=>new Paragraph({children:[new TextRun({text:line,font:'Nirmala UI'})]}));const doc=new Document({sections:[{properties:{},children:paras}]});download(await Packer.toBlob(doc),baseName+'-ocr.docx');}catch(e){say('DOCX export error: '+e.message);}};
+$('pdfBtn').onclick=()=>{const w=window.open('','_blank');if(!w){say('Pop-up allow करें और फिर PDF दबाएँ।');return;}const safe=$('resultText').value.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));w.document.write('<!doctype html><meta charset="utf-8"><title>OCR Text</title><style>@page{size:A4;margin:18mm}body{font-family:"Nirmala UI","Mangal",sans-serif;line-height:1.65}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}</style><pre>'+safe+'</pre><script>onload=()=>print()<\/script>');w.document.close();};
+$('clearBtn').onclick=()=>{allText=[];setText('');say('Result साफ कर दिया गया।');};
+window.addEventListener('beforeunload',()=>{if(engine)engine.destroy();});
+</script>
