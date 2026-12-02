@@ -216,20 +216,35 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
 
   // ---------- preprocessing ----------
   function preprocess(c){
-    // upscale small scans, grayscale, stretch contrast
-    var scale = c.width<1600 ? Math.min(2, 1800/c.width) : 1;
+    // Gentle grayscale + contrast normalization for faint/uneven scans.
+    var scale = c.width<2000 ? Math.min(2.2, 2000/c.width) : 1;
     var w=Math.round(c.width*scale), h=Math.round(c.height*scale);
-    var o=whiteCanvas(w,h), g=o.getContext("2d");
+    var o=whiteCanvas(w,h), g=o.getContext("2d",{willReadFrequently:true});
     g.imageSmoothingQuality="high"; g.drawImage(c,0,0,w,h);
     var d=g.getImageData(0,0,w,h), px=d.data, hist=new Uint32Array(256), i, v;
     for(i=0;i<px.length;i+=4){ v=(px[i]*0.299+px[i+1]*0.587+px[i+2]*0.114)|0; px[i]=px[i+1]=px[i+2]=v; hist[v]++; }
     var total=w*h, lo=0, hi=255, acc=0;
-    for(i=0;i<256;i++){acc+=hist[i]; if(acc>total*0.01){lo=i;break}}
-    acc=0; for(i=255;i>=0;i--){acc+=hist[i]; if(acc>total*0.01){hi=i;break}}
-    if(hi-lo<30){lo=0;hi=255}
+    for(i=0;i<256;i++){acc+=hist[i]; if(acc>total*0.005){lo=i;break}}
+    acc=0; for(i=255;i>=0;i--){acc+=hist[i]; if(acc>total*0.005){hi=i;break}}
+    if(hi-lo<45){lo=0;hi=255}
     var k=255/(hi-lo);
     for(i=0;i<px.length;i+=4){ v=(px[i]-lo)*k; v=v<0?0:v>255?255:v; px[i]=px[i+1]=px[i+2]=v; }
     g.putImageData(d,0,0); return o;
+  }
+  function upscaleForOcr(c){
+    // Tesseract needs enough pixels for small Devanagari matras and punctuation.
+    var maxSide=Math.max(c.width,c.height);
+    var scale=maxSide<2200?Math.min(2,2200/maxSide):1;
+    if(scale<=1) return c;
+    var w=Math.round(c.width*scale),h=Math.round(c.height*scale);
+    var out=whiteCanvas(w,h),ctx=out.getContext("2d");
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+    ctx.drawImage(c,0,0,w,h);
+    return out;
+  }
+  function looksEmptyOrWeak(text){
+    var value=(text||"").replace(/[\\s\\p{P}\\p{S}]/gu,"");
+    return value.length<18;
   }
   function thumb(c){
     var t=document.createElement("canvas"); t.width=30; t.height=Math.max(1,Math.round(30*c.height/c.width)); if(t.height>40)t.height=40;
@@ -348,9 +363,27 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
           if(pageNo>estTotal) estTotal=pageNo;  // multi-page files grow the estimate
           setStatus("Page "+pageNo+" padh raha hai: "+label);
           currentPageProg=0; updatePageBar();
-          var src=clean?preprocess(canvas):canvas;
+          // Always upscale small scans. Apply stronger contrast processing only when requested.
+          var src=clean?preprocess(canvas):upscaleForOcr(canvas);
           var r=await w.recognize(src);
-          addResult(label,tidy(r.data.text,dropBlank,digits),thumb(canvas));
+          var recognizedText=(r.data && r.data.text) || "";
+          // Some book scans are laid out as one text block; PSM 3 can return an empty result.
+          // Retry automatically with single-block and sparse-text segmentation before showing blank output.
+          if(looksEmptyOrWeak(recognizedText) && !stopFlag){
+            setStatus("Text kam mila — alternate page layout se dobara OCR kar rahe hain: "+label);
+            await w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1",user_defined_dpi:"300"});
+            var retry=await w.recognize(src);
+            if(((retry.data && retry.data.text)||"").trim().length>recognizedText.trim().length) recognizedText=retry.data.text;
+            if(looksEmptyOrWeak(recognizedText) && !stopFlag){
+              await w.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1",user_defined_dpi:"300"});
+              retry=await w.recognize(src);
+              if(((retry.data && retry.data.text)||"").trim().length>recognizedText.trim().length) recognizedText=retry.data.text;
+            }
+            await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1"});
+          }
+          var finalText=tidy(recognizedText,dropBlank,digits);
+          if(!finalText) finalText="⚠️ इस पेज से OCR टेक्स्ट नहीं मिला। Original image साफ/सीधी है या नहीं जाँचें, फिर Quality में Best और Page layout में Single block चुनकर दोबारा चलाएँ।";
+          addResult(label,finalText,thumb(canvas));
           doneCount++; currentPageProg=0; updatePageBar();
         });
       }
