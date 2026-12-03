@@ -44,10 +44,31 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
 .ocrx .note{font-size:13px;color:var(--muted)}
 .ocrx .hide{display:none}
 .ocrx #msg{color:var(--errc);font-size:14px;margin-top:8px}
+.ocrx .src{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ocrx .src button{flex:1;min-width:120px}
+.ocrx .urlrow{display:flex;gap:8px;margin-top:10px}
+.ocrx .urlrow input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--ln);font:inherit;color:var(--ink);background:#fff}
+.ocrx .files .th{width:38px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--ln);background:var(--soft);flex:none}
+.ocrx .tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ocrx .tabs button{padding:7px 12px;font-size:14px;background:var(--soft);color:var(--brand)}
+.ocrx .tabs button.on{background:var(--brand);color:#fff}
+.ocrx #fmtBox{min-height:320px;font-family:ui-monospace,Consolas,monospace;font-size:14px;border:1px solid var(--ln);border-radius:12px}
+.ocrx .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ocrx .step{background:var(--soft);border-radius:12px;padding:14px}
+.ocrx .step b{display:block;color:var(--brand);margin-bottom:4px}
+.ocrx .step p,.ocrx .feat p{margin:0;font-size:14px;color:var(--muted)}
+.ocrx .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ocrx .feat{border:1px solid var(--ln);border-radius:12px;padding:12px}
+.ocrx .feat b{display:block;margin-bottom:4px}
+.ocrx h2{font-size:20px;margin:0 0 12px}
+.ocrx details{border-bottom:1px solid var(--ln);padding:10px 0}
+.ocrx details:last-child{border:0}
+.ocrx summary{cursor:pointer;font-weight:600}
+.ocrx details p{margin:8px 0 0;font-size:14px;color:var(--muted)}
 </style>
 <div class="tool-card ocrx" style="max-width:900px;">
   <h1>🔤 Image / Scan / PDF se Text Nikalo (OCR)</h1>
-  <p class="desc">Hindi + English dono. Photo, scanned page, <b>TIF</b>, JPG, PNG, WebP ya PDF — sab chalega. Sab kuch aapke browser mein hota hai, file kahin upload nahi hoti.</p>
+  <p class="desc">Hindi, English + 20 se zyada bhasha. Photo, screenshot, scanned page, <b>TIF</b>, JPG, PNG, WebP ya PDF — upload, paste, camera ya URL se. Sab kuch aapke browser mein hota hai, file kahin upload nahi hoti.</p>
 
   <div class="card">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Files chuno">
@@ -55,6 +76,17 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
       <span>Ek saath kai files / pages chun sakte ho (TIF, JPG, PNG, WebP, BMP, PDF)</span>
     </div>
     <input type="file" id="pick" class="hide" multiple accept=".tif,.tiff,.jpg,.jpeg,.png,.webp,.bmp,.gif,.pdf,image/*,application/pdf">
+    <input type="file" id="cam" class="hide" accept="image/*" capture="environment">
+    <div class="src">
+      <button type="button" class="ghost" id="camBtn">📷 Camera se photo</button>
+      <button type="button" class="ghost" id="pasteBtn">📋 Image paste karo</button>
+      <button type="button" class="ghost" id="urlBtn">🔗 URL se image</button>
+    </div>
+    <div class="urlrow hide" id="urlRow">
+      <input type="url" id="urlIn" placeholder="https://example.com/image.jpg">
+      <button type="button" id="urlGo">Add</button>
+    </div>
+    <p class="note" style="margin:8px 0 0">Tip: Ctrl+V dabakar bhi screenshot seedha paste kar sakte ho.</p>
     <ul class="files" id="files"></ul>
 
     <div class="opts">
@@ -63,6 +95,32 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
           <option value="hin+eng" selected>Hindi + English (mixed pages)</option>
           <option value="eng">Sirf English</option>
           <option value="hin">Sirf Hindi</option>
+          <option value="mar+eng">Marathi + English</option>
+          <option value="ben+eng">Bengali + English</option>
+          <option value="guj+eng">Gujarati + English</option>
+          <option value="pan+eng">Punjabi + English</option>
+          <option value="tam+eng">Tamil + English</option>
+          <option value="tel+eng">Telugu + English</option>
+          <option value="kan+eng">Kannada + English</option>
+          <option value="mal+eng">Malayalam + English</option>
+          <option value="ori+eng">Odia + English</option>
+          <option value="urd+eng">Urdu + English</option>
+          <option value="san">Sanskrit</option>
+          <option value="nep+eng">Nepali + English</option>
+          <option value="ara">Arabic</option>
+          <option value="spa">Spanish</option>
+          <option value="fra">French</option>
+          <option value="deu">German</option>
+          <option value="por">Portuguese</option>
+          <option value="ita">Italian</option>
+          <option value="rus">Russian</option>
+          <option value="chi_sim">Chinese (Simplified)</option>
+          <option value="jpn">Japanese</option>
+          <option value="kor">Korean</option>
+          <option value="tha">Thai</option>
+          <option value="vie">Vietnamese</option>
+          <option value="ind">Indonesian</option>
+          <option value="tur">Turkish</option>
         </select>
       </label>
       <label class="f">Quality
@@ -87,7 +145,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     </div>
 
     <div class="row" style="margin-top:16px">
-      <button id="go" disabled>▶ Text Nikalo</button>
+      <button id="go" disabled>▶ Submit & Text Nikalo</button>
       <button id="stop" class="ghost hide">⏹ Roko</button>
       <button id="clear" class="ghost">🗑 Sab hatao</button>
     </div>
@@ -104,14 +162,56 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     <div class="card row">
       <b class="grow">📄 Nikala hua text</b>
       <button id="copyAll">📋 Sab copy karo</button>
-      <button id="dlAll" class="ghost">⬇ .txt download</button>
+      <button id="dlAll" class="ghost">⬇ Download All</button>
       <button id="docxAll" class="ghost">⬇ .docx download</button>
       <button id="pdfAll" class="ghost">⬇ PDF बनाएं</button>
     </div>
+    <div class="card row" style="padding:10px 16px">
+      <span class="note">Output format:</span>
+      <div class="tabs" id="tabs">
+        <button type="button" class="on" data-f="text">📝 Text</button>
+        <button type="button" data-f="html">&lt;/&gt; HTML</button>
+        <button type="button" data-f="md"># Markdown</button>
+      </div>
+    </div>
     <div id="out"></div>
+    <textarea id="fmtBox" class="hide" readonly spellcheck="false"></textarea>
   </div>
 
   <p class="note">Tip: Text saaf na aaye to original scan ka resolution zyada rakho (200–300 DPI) . Hindi text galat aaye to "Image saaf karo" band hi rakho (wo kabhi-kabhi Hindi ke matra bigaad deta hai). Math/chemistry formulas aur table ka text 100% sahi nahi aata, copy karne ke baad check zaroor karo.</p>
+
+  <div class="card">
+    <h2>⚙️ Kaise kaam karta hai?</h2>
+    <div class="steps">
+      <div class="step"><b>1. Image upload karo</b><p>Drag-drop, click, Ctrl+V paste, mobile camera ya image URL — kisi bhi tarah image / PDF / TIF daalo.</p></div>
+      <div class="step"><b>2. Submit dabao</b><p>Bhasha chuno aur "Submit & Text Nikalo" dabao. OCR engine har page ka text padhta hai.</p></div>
+      <div class="step"><b>3. Copy / Download</b><p>Text edit karo, phir copy karo ya .txt, .docx, PDF, HTML ya Markdown mein download karo.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✨ Features</h2>
+    <div class="feats">
+      <div class="feat"><b>🔒 100% Private</b><p>Image kisi server par upload nahi hoti — OCR aapke browser mein hi hota hai.</p></div>
+      <div class="feat"><b>📚 Batch OCR</b><p>Ek saath kai images aur multi-page PDF / TIF ka text ek click mein.</p></div>
+      <div class="feat"><b>🌐 25+ Bhasha</b><p>Hindi, English, Marathi, Bengali, Tamil, Urdu, Arabic, Chinese aur bahut kuch.</p></div>
+      <div class="feat"><b>🖼️ Har format</b><p>JPG, PNG, WebP, BMP, GIF, TIF/TIFF aur PDF support.</p></div>
+      <div class="feat"><b>🔍 Dhundhli image bhi</b><p>Low-resolution ya halke scan ke liye "Image saaf karo" option aur auto-upscale.</p></div>
+      <div class="feat"><b>📰 Do-column pages</b><p>Book / newspaper ke do columns automatically alag-alag padhe jaate hain.</p></div>
+      <div class="feat"><b>📤 Kai output format</b><p>Plain text, HTML code aur Markdown — saath mein .txt, .docx aur PDF download.</p></div>
+      <div class="feat"><b>💸 Free, no sign-up</b><p>Koi login nahi, koi daily limit nahi.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>❓ Aksar Puche Jaane Wale Sawal (FAQ)</h2>
+    <details><summary>Image se text kaise copy karein?</summary><p>Image upload ya paste karo, "Submit & Text Nikalo" dabao, phir "Sab copy karo" ya har page ke "Copy" button se text copy kar lo.</p></details>
+    <details><summary>Kya yeh tool Hindi text sahi nikalta hai?</summary><p>Haan. "Hindi + English" chuno aur Quality "Best" rakho. Saaf, seedhi aur 200–300 DPI wali image par sabse achha result aata hai.</p></details>
+    <details><summary>Kya handwritten notes ka text nikal sakta hai?</summary><p>Saaf aur alag-alag likhe hue handwriting par kaam karta hai, lekin printed text jitna accurate nahi. Result check karke edit kar lo.</p></details>
+    <details><summary>Meri image safe hai?</summary><p>Bilkul. Image aapke device se bahar nahi jaati — sab processing browser mein hoti hai. Sirf pehli baar OCR language data download hota hai.</p></details>
+    <details><summary>URL se image add nahi ho rahi?</summary><p>Kuch websites doosri sites ko apni image load karne nahi deti (CORS). Aise mein image ko save karke upload karo ya screenshot lekar paste karo.</p></details>
+    <details><summary>Kitni images ek saath daal sakte hain?</summary><p>Koi fix limit nahi hai. Bahut badi PDF ho to thoda time lagega — "Roko" dabakar beech mein rok bhi sakte ho.</p></details>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
@@ -137,6 +237,66 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     var items=(e.clipboardData&&e.clipboardData.files)||[]; if(items.length) addFiles(items);
   });
 
+  var cam=$("cam");
+  $("camBtn").addEventListener("click",function(){cam.click()});
+  cam.addEventListener("change",function(){addFiles(cam.files);cam.value=""});
+  $("pasteBtn").addEventListener("click",async function(){
+    if(!navigator.clipboard||!navigator.clipboard.read){ $("msg").textContent="Is browser mein paste button nahi chalta — Ctrl+V dabao."; return; }
+    try{
+      var items=await navigator.clipboard.read(), got=[];
+      for(var i=0;i<items.length;i++){
+        var t=items[i].types.find(function(x){return /^image\//.test(x)});
+        if(t){ var b=await items[i].getType(t); got.push(new File([b],"pasted-"+Date.now()+"."+(t.split("/")[1]||"png"),{type:t})); }
+      }
+      if(got.length) addFiles(got); else $("msg").textContent="Clipboard mein koi image nahi mili. Pehle screenshot / image copy karo.";
+    }catch(e){ $("msg").textContent="Clipboard permission nahi mili — Ctrl+V dabakar paste karo."; }
+  });
+  $("urlBtn").addEventListener("click",function(){ $("urlRow").classList.toggle("hide"); $("urlIn").focus(); });
+  $("urlIn").addEventListener("keydown",function(e){ if(e.key==="Enter"){e.preventDefault();$("urlGo").click()} });
+  $("urlGo").addEventListener("click",async function(){
+    var u=$("urlIn").value.trim(), btn=$("urlGo");
+    if(!/^https?:\/\//i.test(u)){ $("msg").textContent="Sahi image URL daalo (https:// se shuru)."; return; }
+    btn.disabled=true; btn.textContent="Laa raha hai…";
+    try{
+      var r=await fetch(u,{mode:"cors"}); if(!r.ok) throw new Error(r.status);
+      var b=await r.blob();
+      if(!/^image\/|pdf/.test(b.type)) throw new Error("not image");
+      var nm=(u.split("?")[0].split("/").pop()||"url-image")||"url-image";
+      if(!/\.[a-z0-9]{2,5}$/i.test(nm)) nm+="."+(b.type.split("/")[1]||"png");
+      addFiles([new File([b],nm,{type:b.type})]); $("urlIn").value="";
+    }catch(e){ $("msg").textContent="Is URL se image nahi aa payi (website block kar rahi hai ya link image ka nahi hai). Image save karke upload karo ya screenshot paste karo."; }
+    finally{ btn.disabled=false; btn.textContent="Add"; }
+  });
+
+  // ---------- output formats ----------
+  var fmt="text";
+  function esc(t){return t.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function toHtml(){
+    return results.map(function(r){
+      var paras=r.text.split(/\n{2,}/).map(function(p){return "  <p>"+esc(p).replace(/\n/g,"<br>\n  ")+"</p>"}).join("\n");
+      return "<section>\n  <h2>"+esc(r.label)+"</h2>\n"+paras+"\n</section>";
+    }).join("\n\n");
+  }
+  function toMd(){
+    return results.map(function(r){
+      var body=r.text.split("\n").map(function(l){return l.replace(/^(\s*)([#>*+-]|\d+\.)(\s)/,"$1\\$2$3")}).join("  \n");
+      return "## "+r.label+"\n\n"+body;
+    }).join("\n\n---\n\n");
+  }
+  function currentOut(){ return fmt==="html"?toHtml():fmt==="md"?toMd():allText(); }
+  function showFmt(){
+    var t=fmt!=="text";
+    $("out").classList.toggle("hide",t); $("fmtBox").classList.toggle("hide",!t);
+    if(t) $("fmtBox").value=currentOut();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){
+    b.addEventListener("click",function(){
+      fmt=b.getAttribute("data-f");
+      Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(x){x.classList.toggle("on",x===b)});
+      showFmt();
+    });
+  });
+
   function isOk(f){return /\.(tiff?|jpe?g|png|webp|bmp|gif|pdf)$/i.test(f.name)||/^image\//.test(f.type)||f.type==="application/pdf"}
   function addFiles(list){
     var bad=0;
@@ -148,6 +308,10 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     var ul=$("files"); ul.textContent="";
     queue.forEach(function(f,i){
       var li=document.createElement("li");
+      var th=document.createElement("img"); th.className="th"; th.alt="";
+      if(/^image\//.test(f.type) && !/tiff/.test(f.type)){ if(!f._u) f._u=URL.createObjectURL(f); th.src=f._u; }
+      else { th.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38"><text x="19" y="24" font-size="10" text-anchor="middle" fill="#4338CA" font-family="sans-serif">'+(/pdf/i.test(f.name)?"PDF":"TIF")+'</text></svg>'); }
+      li.appendChild(th);
       var nm=document.createElement("span"); nm.className="nm"; nm.textContent=f.name;
       var sz=document.createElement("span"); sz.className="note"; sz.textContent=(f.size/1024).toFixed(0)+" KB";
       var x=document.createElement("button"); x.className="x"; x.textContent="✕"; x.title="Hatao";
@@ -158,7 +322,8 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
   }
   $("clear").addEventListener("click",function(){
     if(running) return;
-    queue=[]; results=[]; $("out").textContent=""; $("outWrap").classList.add("hide"); $("progCard").classList.add("hide"); $("msg").textContent=""; renderQueue();
+    queue.forEach(function(f){ if(f._u) URL.revokeObjectURL(f._u); });
+    queue=[]; results=[]; $("fmtBox").value=""; $("out").textContent=""; $("outWrap").classList.add("hide"); $("progCard").classList.add("hide"); $("msg").textContent=""; renderQueue();
   });
   $("stop").addEventListener("click",function(){ stopFlag=true; setStatus("Ruk raha hai… (current page poora hone ke baad)"); });
 
@@ -323,7 +488,9 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     var idx=results.length-1;
     ta.addEventListener("input",function(){results[idx].text=ta.value});
     cp.addEventListener("click",function(){copyText(ta.value,cp,"Copy")});
-    hd.appendChild(im); hd.appendChild(t); hd.appendChild(cp);
+    var dl=document.createElement("button"); dl.className="ghost"; dl.textContent="⬇ .txt";
+    dl.addEventListener("click",function(){ downloadBlob(new Blob(["\ufeff"+ta.value],{type:"text/plain;charset=utf-8"}),(label.replace(/[^\w\u0900-\u097F.-]+/g,"_")||"page")+".txt"); });
+    hd.appendChild(im); hd.appendChild(t); hd.appendChild(cp); hd.appendChild(dl);
     box.appendChild(hd); box.appendChild(ta); $("out").appendChild(box);
   }
 
@@ -335,10 +502,12 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
   function allText(){
     return results.map(function(r){ return "===== "+r.label+" =====\n"+r.text; }).join("\n\n");
   }
-  $("copyAll").addEventListener("click",function(){ copyText(allText(),$("copyAll"),"📋 Sab copy karo"); });
+  $("copyAll").addEventListener("click",function(){ copyText(currentOut(),$("copyAll"),"📋 Sab copy karo"); });
   $("dlAll").addEventListener("click",function(){
-    var blob=new Blob(["﻿"+allText()],{type:"text/plain;charset=utf-8"});
-    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="extracted-text.txt"; document.body.appendChild(a); a.click(); a.remove();
+    var ext=fmt==="html"?"html":fmt==="md"?"md":"txt";
+    var body=fmt==="html"?'<!doctype html>\n<html lang="hi">\n<head><meta charset="utf-8"><title>Extracted Text</title></head>\n<body>\n'+toHtml()+'\n</body>\n</html>':currentOut();
+    var blob=new Blob(["\ufeff"+body],{type:(ext==="html"?"text/html":"text/plain")+";charset=utf-8"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="extracted-text."+ext; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
   });
 
@@ -443,7 +612,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
           doneCount++; currentPageProg=0; updatePageBar();
         });
       }
-      setBar(1);
+      setBar(1); showFmt();
       setStatus(stopFlag? "Roka gaya. "+results.length+" page ka text taiyaar hai." : "✅ Ho gaya! "+results.length+" page ka text taiyaar hai.");
     }catch(err){
       console.error(err);
