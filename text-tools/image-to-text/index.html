@@ -43,7 +43,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
 .ocrx textarea:focus{outline:2px solid var(--brand);outline-offset:-2px}
 .ocrx .note{font-size:13px;color:var(--muted)}
 .ocrx .hide{display:none!important}
-.ocrx .eng{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:14px}
+.ocrx .eng{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
 .ocrx .eng label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--ln);border-radius:12px;padding:12px;cursor:pointer;font-size:14px;color:var(--muted)}
 .ocrx .eng label b{display:block;color:var(--ink);font-size:15px}
 .ocrx .eng label.on{border-color:var(--brand);background:var(--soft)}
@@ -75,7 +75,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
 </style>
 <div class="tool-card ocrx" style="max-width:900px;">
   <h1>🔤 Image / Scan / PDF se Text Nikalo (OCR)</h1>
-  <p class="desc">Hindi, English + 20 se zyada bhasha. Photo, screenshot, scanned page, <b>TIF</b>, JPG, PNG, WebP ya PDF — upload, paste, camera ya URL se. <b>AI Mode</b> imagetotext.io jaisa accurate text deta hai; <b>Offline OCR</b> bina internet upload ke browser mein chalta hai.</p>
+  <p class="desc">Hindi, English + 20 se zyada bhasha. Photo, screenshot, scanned page, <b>TIF</b>, JPG, PNG, WebP ya PDF — upload, paste, camera ya URL se. <b>Free AI</b> imagetotext.io jaisa accurate text deta hai — bina API key; <b>Offline OCR</b> bina internet upload ke browser mein chalta hai.</p>
 
   <div class="card">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Files chuno">
@@ -97,9 +97,11 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     <ul class="files" id="files"></ul>
 
     <div class="eng" id="engPick">
-      <label class="on"><input type="radio" name="eng" value="ai" checked><span><b>🤖 AI Mode (sabse accurate)</b>imagetotext.io jaisa — AI page ko dekhkar padhta hai. Hindi scan, kitaab, handwriting sab saaf. Free Gemini key lagti hai.</span></label>
+      <label class="on"><input type="radio" name="eng" value="puter" checked><span><b>🚀 Free AI (bina key)</b>imagetotext.io jaisa accurate. Koi API key nahi — pehli baar sirf ek free Puter login popup aata hai.</span></label>
+      <label><input type="radio" name="eng" value="ai"><span><b>🤖 Gemini AI (apni key)</b>Apni free Gemini API key se. Hindi scan, kitaab, handwriting sab saaf.</span></label>
       <label><input type="radio" name="eng" value="ocr"><span><b>⚡ Offline OCR</b>Bina key, sab browser mein. Saaf printed English ke liye theek; dhundhle Hindi scan par galti kar sakta hai.</span></label>
     </div>
+    <p class="note puterOnly" style="margin:8px 0 0">🚀 <b>Free AI</b> <a href="https://puter.com" target="_blank" rel="noopener">Puter.js</a> se chalta hai: "Submit" dabane par pehli baar ek chhota login popup khulega (Google ya email se free account, ek hi baar). Popup block ho to browser mein is site ke popups allow karo. Image padhne ke liye AI server par jaati hai, isliye bahut private papers ke liye "Offline OCR" chuno.</p>
     <div id="aiOpts">
       <div class="aibox">
         <label class="f">Gemini API Key (free)
@@ -219,7 +221,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
   <div class="card">
     <h2>✨ Features</h2>
     <div class="feats">
-      <div class="feat"><b>🤖 AI Mode</b><p>imagetotext.io jaisa AI engine — Hindi scan, kitaab ke pages aur handwriting bhi saaf padhta hai.</p></div>
+      <div class="feat"><b>🚀 Free AI, bina key</b><p>imagetotext.io jaisa AI engine — koi API key nahi. Hindi scan, kitaab ke pages aur handwriting bhi saaf.</p></div>
       <div class="feat"><b>🔒 Offline option</b><p>Offline OCR mode mein image kisi server par nahi jaati — sab browser mein hota hai.</p></div>
       <div class="feat"><b>📚 Batch OCR</b><p>Ek saath kai images aur multi-page PDF / TIF ka text ek click mein.</p></div>
       <div class="feat"><b>🌐 25+ Bhasha</b><p>Hindi, English, Marathi, Bengali, Tamil, Urdu, Arabic, Chinese aur bahut kuch.</p></div>
@@ -227,7 +229,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
       <div class="feat"><b>🔍 Dhundhli image bhi</b><p>Low-resolution ya halke scan ke liye "Image saaf karo" option aur auto-upscale.</p></div>
       <div class="feat"><b>📰 Do-column pages</b><p>Book / newspaper ke do columns automatically alag-alag padhe jaate hain.</p></div>
       <div class="feat"><b>📤 Kai output format</b><p>Plain text, HTML code aur Markdown — saath mein .txt, .docx aur PDF download.</p></div>
-      <div class="feat"><b>💸 Free</b><p>Koi login nahi. AI Mode Google ki free key se chalta hai.</p></div>
+      <div class="feat"><b>💸 Free</b><p>Free AI mode mein bas ek baar free Puter login; Offline OCR mein kuch bhi nahi.</p></div>
     </div>
   </div>
 
@@ -236,8 +238,9 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     <details><summary>Image se text kaise copy karein?</summary><p>Image upload ya paste karo, "Submit & Text Nikalo" dabao, phir "Sab copy karo" ya har page ke "Copy" button se text copy kar lo.</p></details>
     <details><summary>Kya yeh tool Hindi text sahi nikalta hai?</summary><p>Haan — AI Mode mein Hindi scan bhi lagbhag 100% saaf aata hai. Offline OCR mein saaf, seedhi aur 200–300 DPI wali image par hi achha result aata hai.</p></details>
     <details><summary>Kya handwritten notes ka text nikal sakta hai?</summary><p>Saaf aur alag-alag likhe hue handwriting par kaam karta hai, lekin printed text jitna accurate nahi. Result check karke edit kar lo.</p></details>
-    <details><summary>Offline OCR ka text galat / ulta-pulta kyun aata hai?</summary><p>Offline OCR (Tesseract) chhote font, dhundhle scan aur Hindi matra par galti karta hai. imagetotext.io jaisi websites AI se padhti hain — isliye "AI Mode" chuno, wahi sabse accurate hai.</p></details>
-    <details><summary>Meri image safe hai?</summary><p>Offline OCR mode mein image aapke device se bahar nahi jaati. AI Mode mein image padhne ke liye seedhe Google Gemini ko jaati hai (hamare server par kuch save nahi hota).</p></details>
+    <details><summary>Offline OCR ka text galat / ulta-pulta kyun aata hai?</summary><p>Offline OCR (Tesseract) chhote font, dhundhle scan aur Hindi matra par galti karta hai. imagetotext.io jaisi websites AI se padhti hain — isliye "Free AI" mode chuno, wahi sabse accurate hai.</p></details>
+    <details><summary>Free AI mode mein login kyun maangta hai?</summary><p>Free AI Puter.js se chalta hai, jisme har user ka apna free Puter account hota hai — isliye kisi API key ki zaroorat nahi. Login sirf pehli baar ek popup mein hota hai. Agar aaj ki free limit khatam ho jaaye to "Gemini AI" ya "Offline OCR" chuno.</p></details>
+    <details><summary>Meri image safe hai?</summary><p>Offline OCR mode mein image aapke device se bahar nahi jaati. Free AI aur Gemini AI mode mein image padhne ke liye AI service (Puter / Google) ko jaati hai — BG Tools ke server par kuch save nahi hota.</p></details>
     <details><summary>URL se image add nahi ho rahi?</summary><p>Kuch websites doosri sites ko apni image load karne nahi deti (CORS). Aise mein image ko save karke upload karo ya screenshot lekar paste karo.</p></details>
     <details><summary>Kitni images ek saath daal sakte hain?</summary><p>Koi fix limit nahi hai. Bahut badi PDF ho to thoda time lagega — "Roko" dabakar beech mein rok bhi sakte ho.</p></details>
   </div>
@@ -302,8 +305,10 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
   function syncEngine(){
     var ai=engine()==="ai";
     Array.prototype.forEach.call(document.querySelectorAll("#engPick label"),function(l){l.classList.toggle("on",l.querySelector("input").checked)});
+    var pu=engine()==="puter";
     $("aiOpts").classList.toggle("hide",!ai);
-    Array.prototype.forEach.call(document.querySelectorAll(".ocrOnly"),function(e){e.classList.toggle("hide",ai)});
+    Array.prototype.forEach.call(document.querySelectorAll(".ocrOnly"),function(e){e.classList.toggle("hide",ai||pu)});
+    Array.prototype.forEach.call(document.querySelectorAll(".puterOnly"),function(e){e.classList.toggle("hide",!pu)});
     try{localStorage.setItem("bg_ocr_engine",engine())}catch(e){}
   }
   Array.prototype.forEach.call(document.querySelectorAll("input[name=eng]"),function(r){r.addEventListener("change",syncEngine)});
@@ -352,6 +357,55 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
       }
       return cand.content.parts.map(function(p){return p.text||""}).join("").replace(/^```[a-z]*\n?|\n?```$/g,"");
     }
+  }
+
+  // ---------- Puter.js (free AI, no key) ----------
+  var puterLoading=null;
+  function loadPuter(){
+    if(window.puter) return Promise.resolve();
+    if(puterLoading) return puterLoading;
+    puterLoading=new Promise(function(res,rej){
+      var sc=document.createElement("script"); sc.src="https://js.puter.com/v2/";
+      sc.onload=function(){res()}; sc.onerror=function(){puterLoading=null;rej(new Error("Free AI (Puter) load nahi hua. Internet check karo ya 'Offline OCR' chuno."))};
+      document.head.appendChild(sc);
+    });
+    return puterLoading;
+  }
+  var PUTER_MODELS=["google/gemini-2.5-flash","gemini-2.5-flash",null]; // null = Puter ka default model
+  var puterModelIdx=0;
+  function canvasFile(c){
+    var max=2400, sc=Math.min(1,max/Math.max(c.width,c.height));
+    var o=whiteCanvas(Math.round(c.width*sc),Math.round(c.height*sc));
+    o.getContext("2d").drawImage(c,0,0,o.width,o.height);
+    return new Promise(function(res){o.toBlob(function(b){res(new File([b],"page.jpg",{type:"image/jpeg"}))},"image/jpeg",0.9)});
+  }
+  function puterText(r){
+    if(!r) return "";
+    if(typeof r==="string") return r;
+    var c=r.message&&r.message.content;
+    if(Array.isArray(c)) return c.map(function(p){return p&&(p.text||"")||""}).join("");
+    if(typeof c==="string") return c;
+    return String(r);
+  }
+  async function askPuter(canvas,lang){
+    var file=await canvasFile(canvas), lastErr=null;
+    for(var i=puterModelIdx;i<PUTER_MODELS.length;i++){
+      if(stopFlag) return "";
+      try{
+        var opts=PUTER_MODELS[i]?{model:PUTER_MODELS[i]}:{};
+        var r=await puter.ai.chat(aiPrompt(lang),file,false,opts);
+        var t=puterText(r);
+        if(t && t.trim()){ puterModelIdx=i; return t.replace(/^```[a-z]*\n?|\n?```$/g,""); }
+        lastErr=new Error("khali jawab");
+      }catch(e){
+        lastErr=e;
+        var m=(e&&(e.message||(e.error&&e.error.message)))||String(e);
+        if(/insufficient|funds|credit|quota|limit|usage/i.test(m)) throw new Error("Free AI ki aaj ki limit poori ho gayi. Kal try karo, ya 'Gemini AI' / 'Offline OCR' chuno.");
+        if(/sign.?in|auth|popup|cancel/i.test(m)) throw new Error("Puter login poora nahi hua. Dobara 'Submit' dabakar popup mein login karo (popup block ho to allow karo).");
+      }
+    }
+    var em=(lastErr&&(lastErr.message||(lastErr.error&&lastErr.error.message)))||lastErr;
+    throw new Error("Free AI se text nahi mila: "+em);
   }
 
   // ---------- output formats ----------
@@ -622,20 +676,32 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
     popup.document.close();
   });
 
+  // Preload Puter when that engine is selected so sign-in popup can open directly on click.
+  function warmPuter(){ if(engine()==="puter") loadPuter().catch(function(){}); }
+  Array.prototype.forEach.call(document.querySelectorAll("input[name=eng]"),function(r){r.addEventListener("change",warmPuter)});
+  warmPuter();
+
   $("go").addEventListener("click",async function(){
     if(running||!queue.length) return;
+    if(engine()==="puter"){
+      try{
+        await loadPuter();
+        if(!puter.auth.isSignedIn()){ $("msg").textContent="Login popup khul raha hai…"; await puter.auth.signIn(); }
+        $("msg").textContent="";
+      }catch(e){ $("msg").textContent=(e&&e.message&&/load/.test(e.message))?e.message:"Puter login poora nahi hua. Dobara 'Submit' dabakar popup mein login karo (popup block ho to browser mein allow karo)."; return; }
+    }
     running=true; stopFlag=false; $("msg").textContent="";
     $("go").disabled=true; $("stop").classList.remove("hide"); $("progCard").classList.remove("hide");
     results=[]; $("out").textContent=""; doneCount=0; estTotal=queue.length; currentPageProg=0; setBar(0);
     var lang=$("lang").value, psm=$("psm").value, qual=$("qual").value, clean=$("clean").checked, dropBlank=$("lines").checked, digits=$("digits").checked;
-    var useAi=engine()==="ai", key=$("key").value.trim(), model=$("model").value;
+    var useAi=engine()==="ai", usePuter=engine()==="puter", key=$("key").value.trim(), model=$("model").value;
     if(useAi && !key){
       $("msg").textContent="AI Mode ke liye pehle free Gemini API key daalo (link neeche diya hai) — ya 'Offline OCR' chuno.";
       running=false; $("stop").classList.add("hide"); $("progCard").classList.add("hide"); renderQueue(); $("key").focus(); return;
     }
     if(useAi){ try{ if($("remember").checked) localStorage.setItem("bg_gemini_key",key); else localStorage.removeItem("bg_gemini_key"); }catch(e){} }
     try{
-      if(useAi){
+      if(useAi||usePuter){
         var aiNo=0;
         for(var ai=0; ai<queue.length && !stopFlag; ai++){
           var af=queue[ai];
@@ -644,7 +710,7 @@ keywords: image to text, ocr hindi, tif to text, scanned page text extractor, ph
             aiNo++; if(aiNo>estTotal) estTotal=aiNo;
             setStatus("🤖 AI page "+aiNo+" padh raha hai: "+label);
             setBar((doneCount+0.3)/estTotal);
-            var txt=await askGemini(canvas,key,model,lang);
+            var txt=usePuter? await askPuter(canvas,lang) : await askGemini(canvas,key,model,lang);
             if(stopFlag && !txt) return;
             addResult(label,tidy(txt,dropBlank,digits)||"⚠️ Is page par koi text nahi mila.",thumb(canvas));
             doneCount++; setBar(doneCount/estTotal);
