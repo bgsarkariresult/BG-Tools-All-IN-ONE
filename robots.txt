@@ -1,4 +1,7 @@
+# Note: Crawlers sirf domain root ki robots.txt padhte hain
+# (https://bgsarkariresult.github.io/robots.txt — woh bgsarkariresult.github.io repo mein hai).
+# Yeh file reference ke liye hai.
 User-agent: *
 Allow: /
 
-Sitemap: https://YOUR-USERNAME.github.io/bgtools/sitemap.xml
+Sitemap: https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/sitemap.xml

@@ -3,21 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% if page.title %}{{ page.title }} | BG Tools{% else %}BG Tools - Free Online Tools{% endif %}</title>
-<meta name="description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
 <meta name="keywords" content="{% if page.keywords %}{{ page.keywords }}{% else %}free online tools, youtube tools, image tools, pdf tools, text tools, calculator{% endif %}">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
-
-<!-- Open Graph -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="{% if page.title %}{{ page.title }} | BG Tools{% else %}BG Tools{% endif %}">
-<meta property="og:description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
-<meta property="og:url" content="{{ page.url | absolute_url }}">
-<meta name="twitter:card" content="summary">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 {% seo %}
+{% include schema.html %}
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="{{ '/llms.txt' | relative_url }}">
 <link rel="manifest" href="{{ '/manifest.json' | relative_url }}">
 <meta name="theme-color" content="#3B5BFE">
 </head>
@@ -34,7 +26,7 @@
 
   <main class="content">
     <nav class="breadcrumb">
-      <a href="{{ '/' | relative_url }}">Home</a> {% if page.category %} / {{ page.category }} {% endif %} {% if page.title %} / {{ page.title }}{% endif %}
+      <a href="{{ '/' | relative_url }}">Home</a> {% if page.category %} / {{ page.category }} {% endif %} {% if page.title and page.url != '/' %} / {{ page.title }}{% endif %}
     </nav>
 
     {{ content }}

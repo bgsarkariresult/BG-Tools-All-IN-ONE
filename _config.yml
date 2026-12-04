@@ -8,6 +8,11 @@ plugins:
   - jekyll-seo-tag
 lang: hi
 author: BG Tools
+image: /assets/img/logo.png
+logo: /assets/img/logo.png
+social:
+  name: BG Tools
+  links: []
 defaults:
   - scope:
       path: ""
@@ -15,3 +20,8 @@ defaults:
       layout: "default"
 include:
   - .well-known
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor

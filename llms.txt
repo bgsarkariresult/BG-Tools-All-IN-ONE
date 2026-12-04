@@ -1,0 +1,85 @@
+# BG Tools
+
+> BG Tools (bgsarkariresult.github.io/BG-Tools-All-IN-ONE) ek free online tools website hai: YouTube SEO, image, video, PDF, Hindi OCR, text, calculator aur resume tools. Sabhi tools 100% free hain, koi signup ya payment nahi. Zyada-tar tools seedhe browser mein chalte hain, isliye files kisi server par upload nahi hoti.
+
+Key facts:
+- Language: Hinglish/Hindi interface, Indian users ke liye (Hindi OCR, GST, EMI jaise tools).
+- Price: Free. Account ki zaroorat nahi.
+- Privacy: Image, video aur PDF processing browser ke andar hoti hai (JavaScript/WebAssembly); jin tools ko external AI API chahiye (jaise "AI se Text"), unke page par yeh saaf likha hai.
+- Homepage: https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/
+
+## YouTube Tools
+
+- [YouTube Comment Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/comment-generator/): Free YouTube Comment Generator - Hindi/English natural comments with your video link + smart title based comments.
+- [YouTube Description Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/description-generator/): Free YouTube Description Generator - SEO friendly video description template banayein.
+- [YouTube Hashtag Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/hashtag-generator/): Free YouTube Hashtag Generator - trending hashtags apne video topic ke liye banayein.
+- [Keyword Extractor](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/keyword-extractor/): Free Keyword Extractor - kisi bhi text se important keywords nikaalein.
+- [YouTube Keyword Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/keyword-generator/): Free YouTube Keyword Generator - apne topic se SEO friendly keywords turant generate karein.
+- [Long-tail Keyword Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/long-tail-keyword-generator/): Free Long-tail Keyword Generator - low competition, high value keywords banayein.
+- [YouTube SEO Analyzer](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/seo-analyzer/): Free YouTube SEO Analyzer - title aur description ka basic SEO score check karein.
+- [YouTube Subtitle Downloader](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/subtitle-downloader/): Free YouTube Subtitle & Transcript Downloader - paste any YouTube video or Shorts link and download subtitles as TXT/SRT.
+- [YouTube Tag Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/tag-generator/): Free YouTube Tag Generator - video title/topic se tags generate karein aur copy karein.
+- [Gadget Thumbnail Maker](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/thumbnail-generator/): Free professional YouTube Gadget Thumbnail Maker — 1280×720, 5 styles, arrows, price badges, 100% browser-side, no AI, no upload.
+- [YouTube Title Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/title-generator/): Free YouTube Title Generator - catchy aur clickable video titles turant banayein.
+- [Video Ideas Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/youtube-tools/video-ideas-generator/): Free Video Ideas Generator - apne niche ke liye naye video ideas turant payein.
+
+## Image Tools
+
+- [Image Compressor](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/image-tools/image-compressor/): Free Image Compressor - image size kam karein bina quality kharab kiye, sab browser mein.
+- [Image Cropper](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/image-tools/image-cropper/): Free Image Cropper - image ko drag karke crop karein online, bina signup.
+- [Image Resizer](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/image-tools/image-resizer/): Free Image Resizer - width aur height set karke image resize karein online.
+- [JPG to PNG Converter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/image-tools/jpg-to-png/): Free JPG to PNG Converter - JPG image ko PNG mein convert karein online.
+- [PNG to JPG Converter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/image-tools/png-to-jpg/): Free PNG to JPG Converter - PNG image ko JPG mein convert karein online.
+- [WebP Converter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/image-tools/webp-converter/): Free WebP Converter - kisi bhi image ko WebP format mein convert karein online.
+
+## Video Tools
+
+- [GIF to Video](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/video-tools/gif-to-video/): Free GIF to Video Converter - GIF ko MP4 video mein convert karein online, browser mein hi.
+- [Video Compressor](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/video-tools/video-compressor/): Free Video Compressor - video file size kam karein online, browser mein hi.
+- [Video Resizer](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/video-tools/video-resizer/): Free Video Resizer - video resolution change karein online, browser mein hi.
+- [Video to GIF](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/video-tools/video-to-gif/): Free Video to GIF Converter - video ko GIF mein convert karein online, browser mein hi.
+- [Video to MP3](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/video-tools/video-to-mp3/): Free Video to MP3 Converter - video se audio nikaalein online, browser mein hi.
+- [Video Trimmer](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/video-tools/video-trimmer/): Free Video Trimmer - video ka part cut/trim karein online, browser mein hi.
+
+## PDF Tools
+
+- [BG Hindi OCR Pro](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/bg-hindi-ocr/): Free Hindi and English OCR for scanned PDFs and images using PaddleOCR ONNX in your browser. Edit and export recognized text.
+- [Hindi English PDF OCR](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/hindi-english-ocr/): Free browser-based Hindi and English PDF OCR. Extract editable text from scanned PDFs page by page, choose page ranges, and export TXT, DOCX or PDF.
+- [Universal PDF Repair](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/hindi-pdf-text-repair/): Free browser-based PDF diagnosis, Hindi-English OCR, legacy font mapping and text recovery without API keys.
+- [Hindi Q&A PDF Maker](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/hindi-qa-pdf/): Apne exam questions, options aur answers ko sundar Hindi PDF me convert karo - 100% free, browser me hi.
+- [JPG to PDF](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/jpg-to-pdf/): Free JPG to PDF Converter - ek ya multiple images se PDF banayein online.
+- [PDF Compress](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/pdf-compress/): Free PDF Compress Tool - PDF file size kam karein online.
+- [PDF Merge](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/pdf-merge/): Free PDF Merge Tool - multiple PDF files ko ek PDF mein combine karein online.
+- [PDF Split](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/pdf-split/): Free PDF Split Tool - PDF se specific pages nikaal kar naya PDF banayein online.
+- [PDF Text Extractor](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/pdf-text-extractor/): Messy PDF se clean text nikalo - Text Layer + OCR (Hindi+English). Garbled text fix. Free, browser only.
+- [PDF to JPG](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/pdf-tools/pdf-to-jpg/): Free PDF to JPG Converter - PDF ke pages ko JPG images mein convert karein online.
+
+## Text Tools
+
+- [AI se Text (Hindi Accurate)](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/text-tools/ai-image-to-text/): Scanned page, TIF, JPG ya PDF se Hindi + English text AI (Gemini) se nikalo. OCR se kahin zyada accurate. Free API key ke saath.
+- [Case Converter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/text-tools/case-converter/): Text ko UPPERCASE, lowercase, Title Case, Sentence case mein free convert karein.
+- [Character Counter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/text-tools/character-counter/): Free Character Counter - with aur without spaces character count turant.
+- [Image se Text (OCR)](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/text-tools/image-to-text/): Image, scanned page, TIF ya PDF se Hindi + English text nikalo (OCR). Free, browser mein hi, koi upload nahi.
+- [JSON Formatter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/text-tools/json-formatter/): JSON ko free mein format, beautify aur validate karein online.
+- [Remove Duplicate Lines](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/text-tools/remove-duplicate-lines/): Text mein se duplicate lines free mein remove karein online.
+- [Text Formatter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/text-tools/text-formatter/): Extra spaces, empty lines hatayein aur text ko free mein clean/format karein.
+- [Word Counter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/text-tools/word-counter/): Free online Word Counter - words, characters, sentences aur paragraphs turant count karein.
+
+## Calculator Tools
+
+- [Age Calculator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/calculator-tools/age-calculator/): Free Age Calculator - date of birth se exact age (years, months, days) calculate karein.
+- [EMI Calculator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/calculator-tools/emi-calculator/): Free EMI Calculator - loan amount, interest rate aur tenure daal kar monthly EMI nikalein.
+- [GST Calculator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/calculator-tools/gst-calculator/): Free GST Calculator - amount aur GST rate se GST add ya remove karke calculate karein.
+- [Percentage Calculator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/calculator-tools/percentage-calculator/): Free Percentage Calculator online - X ka Y% kitna hota hai turant jaanein.
+- [Unit Converter](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/calculator-tools/unit-converter/): Free Unit Converter - length, weight aur temperature ek se doosre unit mein convert karein.
+
+## Resume Tools
+
+- [Cover Letter Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/resume-tools/cover-letter-generator/): Free Cover Letter Generator - job ke liye professional cover letter turant banayein.
+- [CV Maker](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/resume-tools/cv-maker/): Free CV Maker - detailed academic/professional CV online banayein aur PDF download karein.
+- [Resume Maker](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/resume-tools/resume-maker/): Free Resume Maker - apna professional resume online banayein aur PDF download karein.
+
+## Optional
+
+- [AI Image Generator](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/image-tools/ai-image-generator/): Jald aa raha hai (abhi kaam nahi karta).
+- [Image Background Remover](https://bgsarkariresult.github.io/BG-Tools-All-IN-ONE/image-tools/background-remover/): Jald aa raha hai (abhi kaam nahi karta).
